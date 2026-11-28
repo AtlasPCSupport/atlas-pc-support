@@ -585,6 +585,8 @@ Describe 'Audit phase 2: shared memory and cautious PartsUpgrade output' {
         $script:RepoRoot=Split-Path -Parent $PSScriptRoot
         . (Join-Path $PSScriptRoot 'SourceTestHelpers.ps1')
         . (Get-TestFunction $script:RepoRoot 'src/tools/Invoke-PartsUpgrade.ps1' 'Invoke-PartsUpgrade')
+        . (Get-TestFunction $script:RepoRoot 'src/lib/Strings.ps1' 'Get-AtlasToolLanguage')
+        function Get-AtlasLanguagePref { $null }
         function Get-PhysicalDisk {[CmdletBinding()]param() throw 'Real disks blocked'}
         function Get-CimInstance {[CmdletBinding()]param($ClassName,$OperationTimeoutSec) throw 'Real hardware blocked'}
         function Write-AtlasShareableReport {param($Path,$Content,$Tool) throw 'Real report blocked'}
@@ -2125,7 +2127,7 @@ Describe 'Robocopy incremental arguments and shared copy duration' {
         function _Write-AtlasStepCompat { param($Message,$FallbackColor) }
         function Invoke-AtlasNativeProcess { param($FilePath,$Arguments,$TimeoutSeconds,$SuccessCodes,[switch]$NoCapture) throw 'Native copy blocked in test' }
     }
-    It 'excludes older files in incremental mode for a single file or folder' -ForEach @(@{IsFile=$true}, @{IsFile=$false}) {
+    It 'excludes older files in incremental mode for a single file or folder' -Skip:($env:OS -ne 'Windows_NT') -ForEach @(@{IsFile=$true}, @{IsFile=$false}) {
         $L = @{ModeIncrL='INCREMENTAL';ResultLine='{0}';TimeLine='{0}';LogLine='{0}';CopyingHdr='{0}'}
         Mock Invoke-AtlasNativeProcess { @{State='Correct';ExitCode=0} }
         $source = if ($IsFile) { Join-Path $TestDrive 'source.txt' } else { $TestDrive }
