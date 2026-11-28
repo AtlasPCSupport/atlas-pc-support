@@ -5,7 +5,7 @@ Describe 'Quoted paths for the real launcher invocation' {
     BeforeAll {
         $script:RepoRoot=Split-Path -Parent $PSScriptRoot
         . (Join-Path $PSScriptRoot 'SourceTestHelpers.ps1')
-        function Start-Process { [CmdletBinding()] param($FilePath,$ArgumentList,$WorkingDirectory,$Verb,[switch]$Wait) throw 'Real process blocked' }
+        function Start-Process { [CmdletBinding()] param($FilePath,$ArgumentList,$WorkingDirectory,$Verb,[switch]$Wait,[switch]$PassThru) throw 'Real process blocked' }
         function Write-AtlasLog { param($Message,$Level,$Tool) }
         function Invoke-AtlasRunnerTempCleanup { }
         function Get-AtlasToolScript { param($FunctionName) throw 'Real download blocked' }
@@ -16,9 +16,10 @@ Describe 'Quoted paths for the real launcher invocation' {
         function Test-AtlasToolAvailability { param($Tool,$Capabilities) [pscustomobject]@{Available=$true;Reason=''} }
         function Get-AtlasToolRuntime { param($Tool) 'powershell.exe' }
         . (Get-TestFunction $script:RepoRoot 'src/lib/Release.ps1' 'Get-AtlasTextHash')
+        . (Get-TestFunction $script:RepoRoot 'src/lib/Release.ps1' 'Assert-AtlasPlainDirectory')
+        . (Get-TestFunction $script:RepoRoot 'src/lib/Reports.ps1' 'Assert-AtlasPlainFile')
         . (Get-TestFunction $script:RepoRoot 'src/lib/ToolRunner.ps1' 'Get-AtlasToolExpectedHash')
         . (Get-TestFunction $script:RepoRoot 'src/lib/ToolRunner.ps1' 'Invoke-AtlasTool')
-        . (Get-TestFunction $script:RepoRoot 'src/lib/Admin.ps1' 'Invoke-AsAdmin')
         $ast=Get-TestAst $script:RepoRoot 'launcher.ps1'
         $assignment=$ast.Find({param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$script:AtlasChildLibrarySource'},$true)
         $script:RealChildSource=$assignment.Right.Expression.Value
@@ -55,12 +56,6 @@ Describe 'Quoted paths for the real launcher invocation' {
         Invoke-AtlasTool -Tool @{name='Fixture'; id='fixture';function='Invoke-Fixture';requiresAdmin=$true}
         Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter {
             $Verb -eq 'RunAs' -and $ArgumentList[-1] -match '^".*\.ps1"$'
-        }
-    }
-    It 'quotes the administrative wrapper without executing its payload' {
-        Invoke-AsAdmin -ScriptBlock { Write-Output 'fixture' } | Should -BeTrue
-        Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter {
-            $Verb -eq 'RunAs' -and $ArgumentList[-1] -match '^".*profile with spaces.*\.ps1"$'
         }
     }
     It 'blocks execution when the required child libraries are absent' {

@@ -140,13 +140,17 @@ function Set-AtlasPathAcl {
         $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
         if (-not $sid) { return $false }
 
-        & icacls $Path '/inheritance:r' | Out-Null
-        & icacls $Path '/grant:r' ("*{0}:{1}" -f $sid, $perm) | Out-Null
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+        Assert-AtlasPlainDirectory $(if ($item.PSIsContainer) { $item.FullName } else { $item.DirectoryName })
+        $grants = @("*${sid}:$perm")
         if (-not $CurrentUserOnly) {
-            & icacls $Path '/grant:r' ("*S-1-5-18:{0}" -f $perm) | Out-Null
-            & icacls $Path '/grant:r' ("*S-1-5-32-544:{0}" -f $perm) | Out-Null
+            $grants += @("*S-1-5-18:$perm", "*S-1-5-32-544:$perm")
         }
-        return $true
+        $icaclsPath = Join-Path $env:SystemRoot 'System32/icacls.exe'
+        & $icaclsPath $item.FullName '/grant:r' @grants | Out-Null
+        if ($LASTEXITCODE -ne 0) { return $false }
+        & $icaclsPath $item.FullName '/inheritance:r' | Out-Null
+        return ($LASTEXITCODE -eq 0)
     } catch {
         return $false
     }
@@ -164,6 +168,8 @@ function Initialize-AtlasSecureDirectory {
     if (-not (Test-Path -LiteralPath $expanded)) {
         New-Item -ItemType Directory -Path $expanded -Force | Out-Null
     }
-    [void](Set-AtlasPathAcl -Path $expanded -CurrentUserOnly:$CurrentUserOnly)
+    if (-not (Set-AtlasPathAcl -Path $expanded -CurrentUserOnly:$CurrentUserOnly)) {
+        throw "Could not protect Atlas directory: $expanded"
+    }
     return $expanded
 }

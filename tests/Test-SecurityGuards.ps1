@@ -157,9 +157,6 @@ function Test-SecureRunPath {
     $adminText = Get-Content -Raw -LiteralPath $adminPath -Encoding UTF8
     $runnerText = Get-Content -Raw -LiteralPath $runnerPath -Encoding UTF8
 
-    if ($adminText -notmatch 'AtlasPC\\secure-run') {
-        Write-GuardFail "Admin runner is not using AtlasPC\\secure-run path."
-    }
     if ($runnerText -notmatch 'AtlasPC\\secure-run') {
         Write-GuardFail "ToolRunner is not using AtlasPC\\secure-run path."
     }

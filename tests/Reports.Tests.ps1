@@ -154,6 +154,22 @@ Describe 'Persistent handover evidence' {
         Save-AtlasHandoverChecklist -Path $path -Checklist $state
         {Get-AtlasHandoverChecklist -Path $path -Items @('Different requirement','Manual customer handover')}|Should -Throw
     }
+    It 'uses the filename ID and rejects a stale concurrent save while accepting the documented translation' {
+        $id = [guid]::NewGuid().ToString('N')
+        $path = Join-Path $TestDrive "$id.json"
+        $first = Get-AtlasHandoverChecklist $path $script:Items
+        $first.HandoverId | Should -Be $id
+        Save-AtlasHandoverChecklist $path $first
+        $translation = @('Respaldo verificado','Entrega manual')
+        $second = Get-AtlasHandoverChecklist $path $translation -AlternateItems $script:Items
+        $second.Items[0].Text | Should -Be $translation[0]
+        $first.Items[0].State = 'ManualConfirmed'
+        $first.Items[0].CheckedUtc = [datetime]::UtcNow.ToString('o')
+        $first.Items[0].Evidence = 'Verified by first window'
+        Save-AtlasHandoverChecklist $path $first
+        { Save-AtlasHandoverChecklist $path $second } | Should -Throw '*another window*'
+        (Get-AtlasHandoverChecklist $path $script:Items).Items[0].State | Should -Be ManualConfirmed
+    }
 }
 
 Describe 'Report and license integration boundaries' {

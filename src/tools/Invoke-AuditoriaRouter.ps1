@@ -1638,7 +1638,7 @@ function Modulo-PortScanGateway {
     Write-Host "  $("-" * 60)" -ForegroundColor DarkGray
     Write-Host ""
 
-    $gw = Obtener-Router
+    $gw = (Obtener-Router).Gateway
     if (-not $gw) {
         Write-Host "  [X] No se pudo determinar el gateway." -ForegroundColor Red
         Esperar-Enter; return
@@ -1759,7 +1759,7 @@ function Modulo-ARPCompleto {
         Esperar-Enter; return
     }
 
-    $gw = Obtener-Router
+    $gw = (Obtener-Router).Gateway
 
     $resultado = @()
     $resultado += "=== DISPOSITIVOS EN LA LAN ==="

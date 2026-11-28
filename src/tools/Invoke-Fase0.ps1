@@ -17,19 +17,6 @@ function Invoke-Fase0 {
 #>
 
 # --- 0. Language detection ---
-function _Atlas-DetectLang {
-    if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-    try {
-        $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-        if (Test-Path -LiteralPath $cfg) {
-            $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-            if ($obj.language) { return [string]$obj.language }
-        }
-    } catch {}
-    $sys = (Get-Culture).TwoLetterISOLanguageName
-    if ($sys -eq 'es') { return 'es' }
-    return 'en'
-}
 
 $T = @{
     en = @{
@@ -117,7 +104,7 @@ $T = @{
         ReportFilePrefix = 'Reporte_Fase0_'
     }
 }
-$lang = _Atlas-DetectLang
+$lang = Get-AtlasToolLanguage
 if (-not $T.ContainsKey($lang)) { $lang = 'en' }
 $L = $T[$lang]
 $atlasToolkitReady = [bool](Get-Command Write-AtlasHeader -ErrorAction SilentlyContinue)

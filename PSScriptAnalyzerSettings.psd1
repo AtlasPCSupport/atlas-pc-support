@@ -7,7 +7,7 @@
 
     # Reglas excluidas (justificadas para este proyecto):
     #   PSAvoidUsingWriteHost            -> las tools son CLI interactivas; Write-Host es la UX correcta.
-    #   PSUseBOMForUnicodeEncodedFile    -> launcher distribuible es BOM-less a proposito (irm | iex en PS 5.1).
+    #   PSUseBOMForUnicodeEncodedFile    -> el bootstrap UTF-8 no lleva BOM; el launcher de archivo compilado si.
     #   PSUseSingularNouns               -> ruido en helpers existentes; se puede reactivar tras refactor.
     ExcludeRules = @(
         'PSAvoidUsingWriteHost'

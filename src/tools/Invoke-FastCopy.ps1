@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Invoke-FastCopy
 # Migrado de: FastCopy.ps1
 # Atlas PC Support — v1.0
@@ -79,26 +79,6 @@ function _Wait-AtlasExitCompat {
 function Clean-Path {
     param([string]$RawPath)
     return $RawPath.Trim().Trim('"').Trim("'").TrimEnd('\')
-}
-
-function Format-Size {
-    param([long]$Bytes)
-    if ($Bytes -ge 1GB) { return "{0:N2} GB" -f ($Bytes / 1GB) }
-    if ($Bytes -ge 1MB) { return "{0:N1} MB" -f ($Bytes / 1MB) }
-    if ($Bytes -ge 1KB) { return "{0:N0} KB" -f ($Bytes / 1KB) }
-    return "$Bytes B"
-}
-
-function Format-Duration {
-    param([TimeSpan]$Duration)
-    if ($Duration.TotalHours -ge 1) { return "{0}h {1}m {2}s" -f [int]$Duration.TotalHours, $Duration.Minutes, $Duration.Seconds }
-    if ($Duration.TotalMinutes -ge 1) { return "{0}m {1}s" -f [int]$Duration.TotalMinutes, $Duration.Seconds }
-    return "{0:N1}s" -f $Duration.TotalSeconds
-}
-
-function Get-FolderStats {
-    param([string]$Path,[switch]$SkipCensus,[string[]]$ExcludeFiles=@(),[string[]]$ExcludeDirs=@())
-    Get-AtlasCopyInventory -Source $Path -SkipCensus:$SkipCensus -ExcludeFiles $ExcludeFiles -ExcludeDirs $ExcludeDirs
 }
 
 function Detect-DriveType {
@@ -439,7 +419,7 @@ function Export-CopyReport {
     $r += ""
     $r += "--- RESULT ---"
     $r += "NATIVE STATUS: $(if ($Result.OK) { 'PROCESS COMPLETED WITHOUT NATIVE ERROR; NOT FULL CONTENT CERTIFICATION' } else { 'WITH ERRORS' })"
-    $r += "TIME:        $(Format-Duration $Result.Elapsed)"
+    $r += "TIME:        $(Format-AtlasCopyDuration $Result.Elapsed)"
     $r += "WRITTEN BYTES: not measured by Atlas; inspect native log"
     $r += "THROUGHPUT: not measured by Atlas"
     
@@ -503,7 +483,7 @@ function Start-FastCopy {
     foreach($source in $Origins){Assert-AtlasCopyDestination -Source $source -Destination $Destino}
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $allOK = $true
-    $logFile = Join-Path ([Environment]::GetFolderPath("Desktop")) "Log_FastCopy_$(Get-Date -Format 'yyyy-MM-dd_HHmm').log"
+    $logFile = Join-Path ([Environment]::GetFolderPath("Desktop")) "Log_FastCopy_$(Get-Date -Format 'yyyy-MM-dd_HHmm')_$([guid]::NewGuid().ToString('N')).log"
 
     foreach ($origen in $Origins) {
         $srcName = Split-Path $origen -Leaf
@@ -566,7 +546,7 @@ function Start-FastCopy {
     Write-Host "    ========================================================" -ForegroundColor White
     Write-Host ""
     Write-Host "    Origenes:  $($Origins.Count)" -ForegroundColor Gray
-    Write-Host "    Tiempo:    $(Format-Duration $elapsed)" -ForegroundColor Gray
+    Write-Host "    Tiempo:    $(Format-AtlasCopyDuration $elapsed)" -ForegroundColor Gray
     Write-Host "    Bytes escritos: no medidos aqui; consultar log nativo." -ForegroundColor Gray
     Write-Host "    Rendimiento: no medido por Atlas." -ForegroundColor Gray
     Write-Host "    Log:       $(Split-Path $logFile -Leaf)" -ForegroundColor DarkGray
@@ -694,13 +674,13 @@ do {
     foreach ($o in $origenes) {
         $oName = Split-Path $o -Leaf
         if (Test-Path $o -PathType Container) {
-            $stats = Get-FolderStats $o -SkipCensus
+            $stats = Get-AtlasCopyInventory -Source $o -SkipCensus
             $totalSize += $stats.Size; $totalFiles += $stats.Files
             Write-Host "      ${oName}: census deferred / Censo opcional antes de copiar." -ForegroundColor Gray
         } else {
             $fi = Get-Item $o
             $totalSize += $fi.Length; $totalFiles++
-            Write-Host "      [OK] ${oName} ($(Format-Size $fi.Length))" -ForegroundColor Green
+            Write-Host "      [OK] ${oName} ($(Format-AtlasCopySize $fi.Length))" -ForegroundColor Green
         }
     }
     Write-Host ""
@@ -729,15 +709,8 @@ do {
         $driveInfo = Detect-DriveType $destDriveLetter
         $labelDisplay = if ($driveInfo.Label) { " ($($driveInfo.Label))" } else { "" }
         Write-Host "      [OK] Disk: $($driveInfo.Desc)${labelDisplay}" -ForegroundColor $driveInfo.Color
-        Write-Host "      Libre: $(Format-Size $driveInfo.FreeBytes)" -ForegroundColor Gray
+        Write-Host "      Libre: $(Format-AtlasCopySize $driveInfo.FreeBytes)" -ForegroundColor Gray
 
-        if ($driveInfo.FreeBytes -gt 0 -and $totalSize -gt $driveInfo.FreeBytes) {
-            Write-Host "      [!!!] ESPACIO INSUFICIENTE" -ForegroundColor Red
-            Write-Host "      Necesitas: $(Format-Size $totalSize) | Disponible: $(Format-Size $driveInfo.FreeBytes)" -ForegroundColor Red
-            Write-Host "      [F] Forzar  [B] Volver" -ForegroundColor Yellow
-            $espOp = Read-Host "      >"
-            if ($espOp -ne "F" -and $espOp -ne "f") { continue }
-        }
         $destino = $pathResult; break
     }
     if (-not $destino) { continue }
@@ -763,21 +736,14 @@ do {
     Write-Host "  [4] MODO DE COPIA:" -ForegroundColor Cyan
     Write-Host "      [1] COMPLETA     - Copia todo" -ForegroundColor White
     Write-Host "      [2] INCREMENTAL  - Only nuevos/modificados" -ForegroundColor White
-    Write-Host "      [3] SINCRONIZAR  - Espejo exacto" -ForegroundColor White
-    Write-Host "      [4] MOVER        - Mueve (borra origen)" -ForegroundColor Red
     Write-Host "      [B] Volver" -ForegroundColor DarkGray
     Write-Host ""
     $modoSel = Read-Host "      >"
     if ($modoSel -eq "B" -or $modoSel -eq "b") { continue }
     $modo = switch ($modoSel) {
         "2" { "INCREMENTAL" }
-        "3" { "SINCRONIZAR" }
-        "4" {
-            Write-Host "      [!!!] Will delete files from SOURCE. Sure? [Y/N]" -ForegroundColor Red
-            $mc = Read-Host "      >"
-            if ($mc -match '^[SsYy]$') { "MOVER" } else { "SKIP" }
-        }
-        default { "COMPLETA" }
+        "1" { "COMPLETA" }
+        default { "SKIP" }
     }
     if ($modo -eq "SKIP") { continue }
     $existingBackup=''
@@ -833,7 +799,7 @@ do {
     foreach ($o in $origenes) {
         Write-Host "               $(Split-Path $o -Leaf)" -ForegroundColor White
     }
-    if($censusComplete){Write-Host "    TOTAL:     ${totalFiles} archivos | $(Format-Size $totalSize)" -ForegroundColor Gray}
+    if($censusComplete){Write-Host "    TOTAL:     ${totalFiles} archivos | $(Format-AtlasCopySize $totalSize)" -ForegroundColor Gray}
     else {Write-Host '    TOTAL: N/D; census skipped or incomplete / Censo omitido o incompleto.' -ForegroundColor Yellow}
     Write-Host ""
     Write-Host "    DESTINO:   ${rutaFinal}" -ForegroundColor White
@@ -845,7 +811,7 @@ do {
     if ($comparison) {
         Write-Host ""
         Write-Host "    METADATOS: $($comparison.New) nuevos, $($comparison.Modified) distintos, $($comparison.Equal) mismo tamano/fecha" -ForegroundColor Cyan
-        Write-Host "    CANDIDATOS: $(Format-Size $comparison.SizeTotal); censo completo=$($comparison.Complete); ver log nativo" -ForegroundColor Cyan
+        Write-Host "    CANDIDATOS: $(Format-AtlasCopySize $comparison.SizeTotal); censo completo=$($comparison.Complete); ver log nativo" -ForegroundColor Cyan
     }
 
     $avgSpeed = switch ($driveInfo.Type) { "USB" { 30 } "HDD" { 100 } "SSD" { 400 } default { 50 } }
@@ -853,7 +819,7 @@ do {
     if (($censusComplete -or ($comparison -and $comparison.Complete)) -and $estSize -gt 0) {
         $etaSec = ($estSize / 1MB) / $avgSpeed
         $etaSpan = [TimeSpan]::FromSeconds($etaSec)
-        Write-Host "    ETA:       ~$(Format-Duration $etaSpan)" -ForegroundColor DarkGray
+        Write-Host "    ETA:       ~$(Format-AtlasCopyDuration $etaSpan)" -ForegroundColor DarkGray
     }
 
     if ($modo -eq "MOVER") { Write-Host ""; Write-Host "    [!!!] ARCHIVOS SE ELIMINARAN DEL ORIGEN" -ForegroundColor Red }
@@ -864,6 +830,8 @@ do {
     Write-Host ""
     Write-Host "    [S] INICIAR  [B] Volver  [N] Cancelar" -ForegroundColor White
     Write-Host ""
+    $sourceBytes = if ($censusComplete) { $totalSize } else { $null }
+    if (-not (Confirm-AtlasCopySpace -Destination $rutaFinal -SourceBytes $sourceBytes)) { continue }
     $confirmar = Read-Host "    >"
     if ($confirmar -ne "S" -and $confirmar -ne "s") { continue }
 
@@ -878,7 +846,7 @@ do {
         -ExcludeFiles $exclusions.Files -ExcludeDirs $exclusions.Dirs
 
     # NOTIFICACION
-    $notifMsg = "Proceso terminado en $(Format-Duration $result.Elapsed); revisar log y cobertura"
+    $notifMsg = "Proceso terminado en $(Format-AtlasCopyDuration $result.Elapsed); revisar log y cobertura"
     if ($result.OK) {
         Send-Notification -Title "Atlas - Copia Completada" -Message $notifMsg -Success $true
     } else {
@@ -940,7 +908,7 @@ do {
                         -Mode $modo -SpeedMode $newDriveInfo.Speed -DiskType $newDriveInfo.Type `
                         -ExcludeFiles $exclusions.Files -ExcludeDirs $exclusions.Dirs
                     
-                    $n2Msg = "Proceso terminado en $(Format-Duration $r2.Elapsed); revisar log y cobertura"
+                    $n2Msg = "Proceso terminado en $(Format-AtlasCopyDuration $r2.Elapsed); revisar log y cobertura"
                     Send-Notification -Title "Atlas - Copia $(if ($r2.OK) {'OK'} else {'Error'})" -Message $n2Msg -Success $r2.OK
 
                     if ($r2.OK -and $modo -ne "MOVER") {

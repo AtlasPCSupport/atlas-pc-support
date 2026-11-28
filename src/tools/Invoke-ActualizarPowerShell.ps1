@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Invoke-ActualizarPowerShell  ->  Install / Update PowerShell 7
 #
 # i18n: Option A (en default + full es secondary). Tool-internal
@@ -26,19 +26,6 @@ function Invoke-ActualizarPowerShell {
     $ErrorActionPreference = 'Stop'
 
     # --- Language detection (env var -> config.json -> system culture -> en) ---
-    function _Atlas-DetectLang {
-        if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-        try {
-            $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-            if (Test-Path -LiteralPath $cfg) {
-                $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-                if ($obj.language) { return [string]$obj.language }
-            }
-        } catch {}
-        $sys = (Get-Culture).TwoLetterISOLanguageName
-        if ($sys -eq 'es') { return 'es' }
-        return 'en'
-    }
 
     # --- Localized strings ---
     $T = @{
@@ -66,7 +53,7 @@ function Invoke-ActualizarPowerShell {
             InstallOK         = '[OK] PowerShell 7 installed: {0}'
             InstalledHeader   = 'PowerShell 7 installed successfully.'
             RouteLabel        = 'Path: {0}'
-            RecommendRestart  = 'RECOMMENDED: restart the panel so ToolRunner picks up PS 7.'
+            RecommendRestart  = 'PowerShell 7 is available separately. Atlas tools continue to use Windows PowerShell 5.1.'
             CloseAndReopen    = 'Close this window and reopen the panel from the short URL.'
             InstallError      = '[X] Install error: {0}'
             ManualAlt         = 'Manual alternative:'
@@ -101,7 +88,7 @@ function Invoke-ActualizarPowerShell {
             InstallOK         = '[OK] PowerShell 7 instalado: {0}'
             InstalledHeader   = 'PowerShell 7 instalado correctamente.'
             RouteLabel        = 'Ruta: {0}'
-            RecommendRestart  = 'RECOMENDADO: reinicia el panel para que ToolRunner detecte PS 7.'
+            RecommendRestart  = 'PowerShell 7 esta disponible por separado. Las herramientas Atlas siguen usando Windows PowerShell 5.1.'
             CloseAndReopen    = 'Cierra esta ventana y vuelve a abrir el panel desde la URL corta.'
             InstallError      = '[X] Error durante la instalacion: {0}'
             ManualAlt         = 'Alternativa manual:'
@@ -113,7 +100,7 @@ function Invoke-ActualizarPowerShell {
             InstalledButLost  = 'Instalacion reportada OK pero pwsh.exe no se encuentra. Reinicia la sesion.'
         }
     }
-    $lang = _Atlas-DetectLang
+    $lang = Get-AtlasToolLanguage
     if (-not $T.ContainsKey($lang)) { $lang = 'en' }
     $L = $T[$lang]
     $atlasToolkitReady = [bool](Get-Command Write-AtlasHeader -ErrorAction SilentlyContinue)
@@ -219,7 +206,13 @@ function Invoke-ActualizarPowerShell {
             if (Test-Path -LiteralPath $dir) {
                 $msi = Get-ChildItem -Path $dir -Filter $PS7_MSI_NAME -ErrorAction SilentlyContinue |
                     Sort-Object Name -Descending | Select-Object -First 1
-                if ($msi) { return $msi.FullName }
+                if ($msi) {
+                    try {
+                        $pin = (Get-AtlasDependencyDefinition -Name PowerShell7).DownloadSha256
+                        Assert-AtlasInstaller -Path $msi.FullName -ExpectedSha256 $pin -MicrosoftSignature
+                        return $msi.FullName
+                    } catch { Write-Warning "Skipping an unavailable or unverified local MSI: $($msi.FullName)" }
+                }
             }
         }
         return $null
@@ -246,12 +239,17 @@ function Invoke-ActualizarPowerShell {
                 New-Item -ItemType Directory -Path $cacheDir -Force | Out-Null
             }
             $msi = Join-Path $cacheDir $MsiName
+            $download = Join-Path $cacheDir ([guid]::NewGuid().ToString('N') + '.partial.msi')
             _Write-AtlasStepCompat ($L.Downloading -f $Version)
             try {
                 $ProgressPreference = 'SilentlyContinue'
-                Invoke-WebRequest -Uri $Url -OutFile $msi -UseBasicParsing -TimeoutSec 900 -ErrorAction Stop
+                Invoke-WebRequest -Uri $Url -OutFile $download -UseBasicParsing -TimeoutSec 900 -ErrorAction Stop
+                Assert-AtlasInstaller -Path $download -ExpectedSha256 $expectedHash -MicrosoftSignature
+                Move-Item -LiteralPath $download -Destination $msi -Force -ErrorAction Stop
             } catch {
-                throw ($L.DownloadFailed -f $_.Exception.Message)
+                throw ($L.DownloadFailed + ' ' + $_.Exception.Message)
+            } finally {
+                Remove-Item -LiteralPath $download -Force -ErrorAction SilentlyContinue
             }
         }
 

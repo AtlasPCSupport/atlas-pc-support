@@ -34,11 +34,13 @@ function Convert-ToText {
 }
 
 function Test-ShaLine {
-    param([string]$Text, [string]$FileName)
+    param([string]$Text, [string]$FileName, [string]$ExpectedHash)
     if (-not $Text) { return $false }
-    return ($Text -match "^[a-f0-9]{64}\s+$([regex]::Escape($FileName))")
+    return ($Text -cmatch "^$([regex]::Escape($ExpectedHash))\s+$([regex]::Escape($FileName))$")
 }
 
+$onboarding = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'onboarding-release.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($onboarding.sha256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid expected onboarding checksum.' }
 $descriptor = Invoke-RestMethod ($BaseUrl.TrimEnd('/') + '/release.json?v=' + [guid]::NewGuid().ToString('N')) -TimeoutSec $TimeoutSec
 Assert-AtlasReleaseDescriptor $descriptor
 if (($ExpectedCommit -and $descriptor.commit -cne $ExpectedCommit) -or
@@ -62,6 +64,19 @@ $tests = @(
 
 $results = @()
 $failed = $false
+$rawHashes = @{}
+foreach ($member in @('launcher.ps1','config/tool-hashes.json')) {
+    $tempMember = Join-Path ([IO.Path]::GetTempPath()) ('atlas-endpoint-member-' + [guid]::NewGuid().ToString('N'))
+    try {
+        Save-AtlasReleaseFile -Commit $descriptor.commit -RelativePath $member -Destination $tempMember
+        if ((Get-AtlasTextHash ([IO.File]::ReadAllText($tempMember, [Text.Encoding]::UTF8))) -cne $manifest.files.$member) {
+            throw "Published member digest did not match: $member"
+        }
+        $rawHashes[$member] = (Get-FileHash -LiteralPath $tempMember -Algorithm SHA256).Hash.ToLowerInvariant()
+    } finally {
+        if (Test-Path -LiteralPath $tempMember) { Remove-Item -LiteralPath $tempMember -Force }
+    }
+}
 
 foreach ($t in $tests) {
     $url = ($BaseUrl.TrimEnd('/') + $t.Path + '?v=' + [guid]::NewGuid().ToString('N'))
@@ -73,13 +88,17 @@ foreach ($t in $tests) {
 
         switch ($t.Kind) {
             'bootstrap'    { $ok = $ok -and (Test-AtlasServedBootstrap -Text $bodyText -Descriptor $descriptor -Manifest $manifest) }
-            'launcher_sha' { $ok = $ok -and (Test-ShaLine -Text $first -FileName 'launcher.ps1') }
-            'tools_sha'    { $ok = $ok -and (Test-ShaLine -Text $first -FileName 'tool-hashes.json') }
+            'launcher_sha' { $ok = $ok -and (Test-ShaLine -Text $first -FileName 'launcher.ps1' -ExpectedHash $rawHashes['launcher.ps1']) }
+            'tools_sha'    { $ok = $ok -and (Test-ShaLine -Text $first -FileName 'tool-hashes.json' -ExpectedHash $rawHashes['config/tool-hashes.json']) }
             'install_bat'  {
                 $ok = $ok -and ((Get-AtlasTextHash $bodyText) -ceq $manifest.files.'onboarding/install.bat')
             }
-            'install_ps1'  { $ok = $ok -and ($bodyText -match '(?m)^#') }
-            'install_sha'  { $ok = $ok -and ($first -match '^[a-f0-9]{64}\s+install-rustdesk\.ps1') }
+            'install_ps1'  {
+                $res.RawContentStream.Position = 0
+                $rawDigest = (Get-FileHash -InputStream $res.RawContentStream -Algorithm SHA256).Hash.ToLowerInvariant()
+                $ok = $ok -and ($rawDigest -ceq $onboarding.sha256)
+            }
+            'install_sha'  { $ok = $ok -and (Test-ShaLine -Text $first -FileName 'install-rustdesk.ps1' -ExpectedHash $onboarding.sha256) }
             'healthz'      { $ok = $ok -and ($first -eq 'ok') }
         }
         if ($t.Kind -notin @('install_ps1','install_sha','healthz')) {

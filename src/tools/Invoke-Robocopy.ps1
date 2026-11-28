@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Invoke-Robocopy  ->  Robocopy Mirror
 #
 # i18n: Option A (en default + full es secondary). Function name
@@ -12,19 +12,6 @@ function Invoke-Robocopy {
     param()
 
     # --- Language detection ---
-    function _Atlas-DetectLang {
-        if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-        try {
-            $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-            if (Test-Path -LiteralPath $cfg) {
-                $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-                if ($obj.language) { return [string]$obj.language }
-            }
-        } catch {}
-        $sys = (Get-Culture).TwoLetterISOLanguageName
-        if ($sys -eq 'es') { return 'es' }
-        return 'en'
-    }
 
     $T = @{
         en = @{
@@ -252,7 +239,7 @@ function Invoke-Robocopy {
             ContinueY   = 'sS'
         }
     }
-    $lang = _Atlas-DetectLang
+    $lang = Get-AtlasToolLanguage
     if (-not $T.ContainsKey($lang)) { $lang = 'en' }
     $L = $T[$lang]
     $atlasToolkitReady = [bool](Get-Command Write-AtlasHeader -ErrorAction SilentlyContinue)
@@ -297,26 +284,6 @@ function _Write-AtlasStepCompat {
 function Clean-Path {
     param([string]$RawPath)
     return $RawPath.Trim().Trim('"').Trim("'").TrimEnd('\')
-}
-
-function Format-Size {
-    param([long]$Bytes)
-    if ($Bytes -ge 1GB) { return "{0:N2} GB" -f ($Bytes / 1GB) }
-    if ($Bytes -ge 1MB) { return "{0:N1} MB" -f ($Bytes / 1MB) }
-    if ($Bytes -ge 1KB) { return "{0:N0} KB" -f ($Bytes / 1KB) }
-    return "$Bytes B"
-}
-
-function Format-Duration {
-    param([TimeSpan]$Duration)
-    if ($Duration.TotalHours -ge 1) { return "{0}h {1}m {2}s" -f [int]$Duration.TotalHours, $Duration.Minutes, $Duration.Seconds }
-    if ($Duration.TotalMinutes -ge 1) { return "{0}m {1}s" -f [int]$Duration.TotalMinutes, $Duration.Seconds }
-    return "{0:N1}s" -f $Duration.TotalSeconds
-}
-
-function Get-FolderStats {
-    param([string]$Path,[switch]$SkipCensus,[string[]]$ExcludeFiles=@(),[string[]]$ExcludeDirs=@())
-    Get-AtlasCopyInventory -Source $Path -SkipCensus:$SkipCensus -ExcludeFiles $ExcludeFiles -ExcludeDirs $ExcludeDirs
 }
 
 function Detect-DriveType {
@@ -442,10 +409,10 @@ function Start-SmartCopy {
 
     if (-not $IsFile) {
         $roboArgs += "/XJ"
-        if ($Mode -eq $L.ModeIncrL -or $Mode -eq 'INCREMENTAL') { $roboArgs += "/XO" }
     }
+    if ($Mode -eq $L.ModeIncrL -or $Mode -eq 'INCREMENTAL') { $roboArgs += "/XO" }
 
-    $logFile = Join-Path ([Environment]::GetFolderPath("Desktop")) "Log_Atlas_$(Get-Date -Format 'yyyy-MM-dd_HHmm').txt"
+    $logFile = Join-Path ([Environment]::GetFolderPath("Desktop")) "Log_Atlas_$(Get-Date -Format 'yyyy-MM-dd_HHmm')_$([guid]::NewGuid().ToString('N')).txt"
     $roboArgs += "/LOG+:`"${logFile}`""
 
     $defaultXD = @("System Volume Information", "`$RECYCLE.BIN", "Recovery")
@@ -485,7 +452,7 @@ function Start-SmartCopy {
     Write-Host ($L.ResultLine -f $resultMsg) -ForegroundColor $resultColor
     Write-Host "    ========================================================" -ForegroundColor White
     Write-Host ""
-    Write-Host ($L.TimeLine    -f (Format-Duration $elapsed)) -ForegroundColor Gray
+    Write-Host ($L.TimeLine    -f (Format-AtlasCopyDuration $elapsed)) -ForegroundColor Gray
     Write-Host "    Bytes escritos: no medidos aqui; consultar resumen del log nativo." -ForegroundColor Gray
     Write-Host "    Rendimiento: no medido; el crecimiento del destino no equivale a bytes copiados." -ForegroundColor Gray
     Write-Host ($L.LogLine     -f (Split-Path $logFile -Leaf)) -ForegroundColor DarkGray
@@ -526,11 +493,11 @@ do {
             $srcName = $srcFileObj.Name
             $srcStats = @{ Files = 1; Size = $srcFileObj.Length; SizeMB = [math]::Round($srcFileObj.Length / 1MB, 1); Complete=$true }
             Write-Host ""
-            Write-Host ($L.FileTag -f $srcName, (Format-Size $srcFileObj.Length)) -ForegroundColor Green
+            Write-Host ($L.FileTag -f $srcName, (Format-AtlasCopySize $srcFileObj.Length)) -ForegroundColor Green
         } else {
             $srcName = Split-Path $origen -Leaf
             Write-Host $L.FolderScan -ForegroundColor DarkGray
-            $srcStats = Get-FolderStats $origen -SkipCensus
+            $srcStats = Get-AtlasCopyInventory -Source $origen -SkipCensus
             Write-Host ($L.FolderTag -f $srcName) -ForegroundColor Green
             Write-Host '      File census deferred; optional at preview / Censo opcional antes de copiar.' -ForegroundColor Gray
         }
@@ -564,16 +531,8 @@ do {
 
         $labelDisplay = if ($driveInfo.Label) { " ($($driveInfo.Label))" } else { "" }
         Write-Host ($L.DiskTag -f $driveInfo.Desc, $labelDisplay) -ForegroundColor $driveInfo.Color
-        Write-Host ($L.FreeTag -f (Format-Size $driveInfo.FreeBytes)) -ForegroundColor Gray
+        Write-Host ($L.FreeTag -f (Format-AtlasCopySize $driveInfo.FreeBytes)) -ForegroundColor Gray
 
-        if ($driveInfo.FreeBytes -gt 0 -and $srcStats.Size -gt $driveInfo.FreeBytes) {
-            Write-Host ""
-            Write-Host $L.NoSpace -ForegroundColor Red
-            Write-Host ($L.NeedHave -f (Format-Size $srcStats.Size), (Format-Size $driveInfo.FreeBytes)) -ForegroundColor Red
-            Write-Host $L.ForceBack -ForegroundColor Yellow
-            $espOp = Read-Host "      >"
-            if ($espOp -ne "F" -and $espOp -ne "f") { continue }
-        }
 
         $destino = $destBase
         break
@@ -651,18 +610,18 @@ do {
     Write-Centered $L.PreviewHdr "White"
     if(-not $isFile) {
         $countSource=(Read-Host 'Optional census may take time: type COUNT, or ENTER to skip / Escribe COUNT para contar') -ceq 'COUNT'
-        $srcStats=Get-FolderStats $origen -SkipCensus:(-not $countSource) -ExcludeFiles (@('Pagefile.sys','Hiberfil.sys','swapfile.sys','Thumbs.db')+$extraXF) -ExcludeDirs (@('System Volume Information','$RECYCLE.BIN','Recovery')+$extraXD)
+        $srcStats=Get-AtlasCopyInventory -Source $origen -SkipCensus:(-not $countSource) -ExcludeFiles (@('Pagefile.sys','Hiberfil.sys','swapfile.sys','Thumbs.db')+$extraXF) -ExcludeDirs (@('System Volume Information','$RECYCLE.BIN','Recovery')+$extraXD)
     }
     Write-Host ""
 
     if ($isFile) {
         Write-Host $L.PrevType -ForegroundColor Gray
         Write-Host ($L.PrevFile -f $srcName) -ForegroundColor White
-        Write-Host ($L.PrevSize -f (Format-Size $srcStats.Size)) -ForegroundColor Gray
+        Write-Host ($L.PrevSize -f (Format-AtlasCopySize $srcStats.Size)) -ForegroundColor Gray
     } else {
         Write-Host $L.PrevType2 -ForegroundColor Gray
         Write-Host ($L.PrevSrc -f $srcName) -ForegroundColor White
-        if($srcStats.Complete){Write-Host ($L.PrevFiles -f $srcStats.Files, (Format-Size $srcStats.Size)) -ForegroundColor Gray}
+        if($srcStats.Complete){Write-Host ($L.PrevFiles -f $srcStats.Files, (Format-AtlasCopySize $srcStats.Size)) -ForegroundColor Gray}
         else {Write-Host '    FILES/SIZE: N/D; census skipped or incomplete / Censo omitido o incompleto.' -ForegroundColor Yellow}
         Write-Host $srcStats.Scope -ForegroundColor DarkGray
     }
@@ -681,7 +640,7 @@ do {
     if ($srcStats.Complete -and $srcStats.SizeMB -gt 0) {
         $etaSec = $srcStats.SizeMB / $avgSpeed
         $etaSpan = [TimeSpan]::FromSeconds($etaSec)
-        Write-Host ($L.PrevETA -f (Format-Duration $etaSpan), $driveInfo.Type) -ForegroundColor DarkGray
+        Write-Host ($L.PrevETA -f (Format-AtlasCopyDuration $etaSpan), $driveInfo.Type) -ForegroundColor DarkGray
     }
 
     Write-Host ""
@@ -689,6 +648,8 @@ do {
     Write-Host ""
     Write-Host $L.PreviewAct -ForegroundColor White
     Write-Host ""
+    $sourceBytes = if ($srcStats.Complete) { $srcStats.Size } else { $null }
+    if (-not (Confirm-AtlasCopySpace -Destination $rutaFinal -SourceBytes $sourceBytes)) { continue }
     $confirmar = Read-Host "    >"
     if ($confirmar -ne "S" -and $confirmar -ne "s") { continue }
 
@@ -751,6 +712,7 @@ do {
                 $repConf = Read-Host "    >"
 
                 if ($repConf -match '^[SsYy]$') {
+                    if (-not (Confirm-AtlasCopySpace -Destination $newRutaFinal -SourceBytes $sourceBytes)) { continue }
                     Clear-Host; Write-Host "`n"
                     $result2 = Start-SmartCopy -Origen $origen -Destino $newRutaFinal -IsFile $isFile -FileName $fileName `
                         -MT $newDriveInfo.MT -DiskType $newDriveInfo.Type -Mode $modo `

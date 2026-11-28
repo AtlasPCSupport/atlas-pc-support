@@ -24,19 +24,6 @@ function Invoke-InstalarPaquetes {
     } catch {}
 
     # --- Language detection (env var -> config.json -> system culture -> en) ---
-    function _Atlas-DetectLang {
-        if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-        try {
-            $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-            if (Test-Path -LiteralPath $cfg) {
-                $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-                if ($obj -and $obj.language) { return [string]$obj.language }
-            }
-        } catch {}
-        $sys = (Get-Culture).TwoLetterISOLanguageName
-        if ($sys -eq 'es') { return 'es' }
-        return 'en'
-    }
 
     # --- Localized strings ---
     $T = @{
@@ -87,7 +74,7 @@ function Invoke-InstalarPaquetes {
             InstallException        = '[X] Exception installing {0}: {1}'
             Summary                 = 'Installation finished: {0} OK / {1} already installed / {2} failed'
             Searching               = '[>] Searching winget for: "{0}"...'
-            SearchDone              = '[OK] Found {0} result(s) for "{0}".'
+            SearchDone              = '[OK] Found {0} result(s) for "{1}".'
             SearchNoResults         = '[!] No results found for "{0}".'
         }
         es = @{
@@ -137,12 +124,12 @@ function Invoke-InstalarPaquetes {
             InstallException     = '[X] Excepción instalando {0}: {1}'
             Summary              = 'Instalación finalizada: {0} OK / {1} ya instalados / {2} fallidos'
             Searching            = '[>] Buscando en winget: "{0}"...'
-            SearchDone           = '[OK] Se encontraron {0} resultado(s) para "{0}".'
+            SearchDone           = '[OK] Se encontraron {0} resultado(s) para "{1}".'
             SearchNoResults      = '[!] Sin resultados para "{0}".'
         }
     }
 
-    $lang = _Atlas-DetectLang
+    $lang = Get-AtlasToolLanguage
     if (-not $T.ContainsKey($lang)) { $lang = 'en' }
     $L = $T[$lang]
 
@@ -817,6 +804,7 @@ function Invoke-InstalarPaquetes {
                 return
             }
 
+            Add-Type -AssemblyName Microsoft.VisualBasic -ErrorAction Stop
             $name = [Microsoft.VisualBasic.Interaction]::InputBox($L.ProfilePromptMsg, $L.ProfilePromptTitle, 'client-profile')
             if ([string]::IsNullOrWhiteSpace($name)) { return }
 
@@ -863,6 +851,12 @@ function Invoke-InstalarPaquetes {
                         if ($p.source)  { $entry.Source  = [string]$p.source }
                         $resolved = Resolve-PackageId -Pkg $entry
                         $loadedIds[$resolved.Id] = $true
+                    }
+
+                    $availableIds = @($script:AllCheckBoxes | ForEach-Object { $_.Tag.Id })
+                    $missingIds = @($loadedIds.Keys | Where-Object { $_ -notin $availableIds })
+                    if ($missingIds.Count) {
+                        throw ('Profile contains packages outside the current catalog and search: ' + ($missingIds -join ', ') + '. Search for them before loading.')
                     }
 
                     # Apply to CheckBoxes
@@ -1057,6 +1051,10 @@ function Invoke-InstalarPaquetes {
                     $panel = [System.Windows.Controls.WrapPanel]::new()
                     $panel.Orientation = 'Horizontal'
                     $panel.Margin = [System.Windows.Thickness]::new(4)
+                    if ($searchTab.Content -and $searchTab.Content.Content) {
+                        $oldResults = $searchTab.Content.Content.Children
+                        $script:AllCheckBoxes = @($script:AllCheckBoxes | Where-Object { -not $oldResults.Contains($_) })
+                    }
 
                     foreach ($r in ($results | Select-Object -First 25)) {
                         $cb = [System.Windows.Controls.CheckBox]::new()

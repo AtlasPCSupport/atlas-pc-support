@@ -20,8 +20,8 @@ if ($PSVersionTable.PSEdition -eq 'Desktop') {
 }
 
 
-$script:AtlasVersion = '1.5.23'
-$script:AtlasBuildDate = '2026-11-17'
+$script:AtlasVersion = '1.5.24'
+$script:AtlasBuildDate = '2026-11-28'
 $script:AtlasToolsManifest = '{
   "$comment": "Tool manifest. Each entry describes one tool. The launcher uses this to render the panel''s tool tiles.",
   "tools": [
@@ -873,7 +873,7 @@ $script:AtlasToolsManifest = '{
   ]
 }
 '
-$script:AtlasToolHashesJson = '{"generatedAt":"2026-11-17","algorithm":"SHA256","files":{"Invoke-AIReadiness.ps1":"ad611ac74ad30e957b57eebe429c686b9990e122f5fc68a98b726f8cf77ab1b0","Invoke-ActualizarPowerShell.ps1":"f0a1f77e1b3a341628916798a4bfd63de5a27ae1ee83c6ad3fbd8e510f665562","Invoke-AuditoriaRouter.ps1":"b9f40e24f5be7297073c8ef45183e095c0930e4f608bb6172f286b206ba3943b","Invoke-Deduplicador.ps1":"2147b9d475f36f93c2908bb3c1701b35c5e4a144eb1b5356653e90af322c1a01","Invoke-DiagnosticoEventos.ps1":"b86e931e2eceedc382a85c41d9ab836a87696923bbd91d9d897349d965e17656","Invoke-DiagnosticoMaster.ps1":"3929e586401de5ee7305d5b1c5b0aea819c60cb151669574ffa969ea7e1c7c75","Invoke-EntregaPC.ps1":"bbd804ed46fad08cd57b997353e2881236a1c9984aeb5d4928728040a8be0141","Invoke-ExtraerLicencias.ps1":"cf28633813aab81a375645b28e0b7f1e58230727a887fb07b34403c4da679248","Invoke-Fase0.ps1":"1e9c1322ce225cd9b4e84787dd14d59b38a977f1398caaba5d7d454e8654339b","Invoke-FastCopy.ps1":"fab9da7087123e358fa94fb75ef6c2ccb286732bb0058d99e10dcb4c8250e335","Invoke-GPUCheck.ps1":"d0e07055de33ea80256c6c85a505f28966dcf674d94bfa0ed3b845566acdbea7","Invoke-GestorBitLocker.ps1":"fdc923db8432201c9b0b0434518370ee3393f12788cb3083808842c57a49a440","Invoke-HostsManager.ps1":"a1a40c611f60d202af3134850ef2fc7ea2f3bccd947cb99f56ee400f6d909fee","Invoke-InstalarMicrosoftStore.ps1":"d2d73a1a359585c13e09cf2eafe89fe588d5cdb9a89872730ab7a4e9de5a09de","Invoke-InstalarPaquetes.ps1":"b72aa75294584e23c5d4bf52039ec14cc6750602b6fb4d922361156537d73d42","Invoke-InstalarRuntimes.ps1":"0e583d9e0983c017d84a00594f9eac1b3409383b227048ff794a2815827c0c5c","Invoke-KeyboardDoctor.ps1":"82ae26ce0988eefbc4c1710ab0d2fe495e60cd90a7668469f261354f5ba6973c","Invoke-MantenimientoPRO.ps1":"226545d07cf4f201e958670f8c49168785b838320ddbc8959d2fc65751582931","Invoke-MenorPrivilegio.ps1":"93cd195f8f47c02e4428763418e685e276f33fecb6cc9f3bedcb0e5a14aab565","Invoke-PartsUpgrade.ps1":"b5eaf5ea1aaa4b57809f46b4d0d77b5982bf9a0a1a87a307e57cf0c80d9b691f","Invoke-Personalizacion.ps1":"57f979ffe953aaed57632b004b687d5651cb41b21e0313ea3d23c423a6dcf1c4","Invoke-PrepararUSB.ps1":"a0f7dc069ad2fcbfe8a38d0ad5c125fb2b032d3a301d5bf2df84fc9563651797","Invoke-PrinterDoctor.ps1":"3e7876ee1a2b6da14a5f333b219b489e3e6199837c261c07b560493ba0344709","Invoke-RespaldoControladores.ps1":"2c8f4dda090fd620d99aad9b457213e8a4d748ea89b09e8380b68c0743e8efd1","Invoke-Robocopy.ps1":"0420cce4df1f06747307701f2b2ea72c39a4c70eabfdbd2a8b5c3f850a5f2821","Invoke-SelectorDNS.ps1":"64cf0906471bb9b42009b5be8fb17dcf5dd945e45c697e98a0abf940c21f0456","Invoke-StopServices.ps1":"9cb88839b1e350bcee6ce63b5809ccc7c4ff4d11ee773ca3715b2d5386f1212b"}}'
+$script:AtlasToolHashesJson = '{"generatedAt":"2026-11-28","algorithm":"SHA256","files":{"Invoke-AIReadiness.ps1":"4cba2fa1c6f9446c0e8f348e7382dea91878eb1c0fc5824ae9fd321b2afbfd2a","Invoke-ActualizarPowerShell.ps1":"a7e14703d36b742da52877f097cbe883d9b2a39efa75d94cc9da6070eeacc896","Invoke-AuditoriaRouter.ps1":"ebdd718755c08eb053fc907645cad06c0edc416a2908c9c877def549630542ef","Invoke-Deduplicador.ps1":"2147b9d475f36f93c2908bb3c1701b35c5e4a144eb1b5356653e90af322c1a01","Invoke-DiagnosticoEventos.ps1":"62598f8f7e837d7cf9388605bacdc62ce53a6321edc8d0ff640d0e41bc1f873f","Invoke-DiagnosticoMaster.ps1":"cddc5e95eb4f594769796cd08077d22c56b715d0a3910a5371f70dad4d4ed97f","Invoke-EntregaPC.ps1":"b0283ddcbb0ba814ab92f91c2e76cf5390a7a45a7ae6aa7ff969d4379ffab7c5","Invoke-ExtraerLicencias.ps1":"cf28633813aab81a375645b28e0b7f1e58230727a887fb07b34403c4da679248","Invoke-Fase0.ps1":"51c4e117459a99a4704b048ba47d3cdf32cccf1b0e96362944f3dccf77f4a0cf","Invoke-FastCopy.ps1":"91eaae3183e7403b3bc2e5053d2d83cc70912a491c2bcec852b8065029b02733","Invoke-GPUCheck.ps1":"0179b59688998d22f69d6e4f9e5bbc18ce740940e18c9d2312fc09d6551d6b76","Invoke-GestorBitLocker.ps1":"3316de63b99974bef1449904e4e55a023cd7baf81dc956aaf1ebb6b84bf3f65c","Invoke-HostsManager.ps1":"a1a0909334298316659f67058b415d10c8378ed0aee0ae1fc0570858c3b23b1f","Invoke-InstalarMicrosoftStore.ps1":"d2d73a1a359585c13e09cf2eafe89fe588d5cdb9a89872730ab7a4e9de5a09de","Invoke-InstalarPaquetes.ps1":"eaabbed96c829ffa6b17faaf17afea7da2cefc4c3912dd251777ccec0d852493","Invoke-InstalarRuntimes.ps1":"0e583d9e0983c017d84a00594f9eac1b3409383b227048ff794a2815827c0c5c","Invoke-KeyboardDoctor.ps1":"597e84f960e81541dd75896557139caaea6dee0a22b948beb7d4d12b177e4113","Invoke-MantenimientoPRO.ps1":"226545d07cf4f201e958670f8c49168785b838320ddbc8959d2fc65751582931","Invoke-MenorPrivilegio.ps1":"622ab213adea4114c17897ecaac6280ede5a9f45b453816663968cfa0cba0f89","Invoke-PartsUpgrade.ps1":"44caad3cd49907194856ccf564836d471a93d0ab539afcb5ac302c8d2fd8819b","Invoke-Personalizacion.ps1":"57f979ffe953aaed57632b004b687d5651cb41b21e0313ea3d23c423a6dcf1c4","Invoke-PrepararUSB.ps1":"49e90fdb49dd0106c036f8685ba0fcb572197762fbb9c4f8b2e3a53858355b15","Invoke-PrinterDoctor.ps1":"f5f668ed2becac84083c225a7888b3a9a1d8e8b78cca4035ab390e6dad0f6d10","Invoke-RespaldoControladores.ps1":"2c8f4dda090fd620d99aad9b457213e8a4d748ea89b09e8380b68c0743e8efd1","Invoke-Robocopy.ps1":"6711303263e3c0dfe9b8370654fa0bb00e2f8d626969e0d7eb72c955070768c7","Invoke-SelectorDNS.ps1":"e6b9608179028dea5c6a2dd63af6935ba7a197960e8d84e1efef579f360d51f7","Invoke-StopServices.ps1":"9cb88839b1e350bcee6ce63b5809ccc7c4ff4d11ee773ca3715b2d5386f1212b"}}'
 $script:AtlasXamlTemplate = '<Window
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -2058,13 +2058,17 @@ function Set-AtlasPathAcl {
         $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
         if (-not $sid) { return $false }
 
-        & icacls $Path ''/inheritance:r'' | Out-Null
-        & icacls $Path ''/grant:r'' ("*{0}:{1}" -f $sid, $perm) | Out-Null
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+        Assert-AtlasPlainDirectory $(if ($item.PSIsContainer) { $item.FullName } else { $item.DirectoryName })
+        $grants = @("*${sid}:$perm")
         if (-not $CurrentUserOnly) {
-            & icacls $Path ''/grant:r'' ("*S-1-5-18:{0}" -f $perm) | Out-Null
-            & icacls $Path ''/grant:r'' ("*S-1-5-32-544:{0}" -f $perm) | Out-Null
+            $grants += @("*S-1-5-18:$perm", "*S-1-5-32-544:$perm")
         }
-        return $true
+        $icaclsPath = Join-Path $env:SystemRoot ''System32/icacls.exe''
+        & $icaclsPath $item.FullName ''/grant:r'' @grants | Out-Null
+        if ($LASTEXITCODE -ne 0) { return $false }
+        & $icaclsPath $item.FullName ''/inheritance:r'' | Out-Null
+        return ($LASTEXITCODE -eq 0)
     } catch {
         return $false
     }
@@ -2082,7 +2086,9 @@ function Initialize-AtlasSecureDirectory {
     if (-not (Test-Path -LiteralPath $expanded)) {
         New-Item -ItemType Directory -Path $expanded -Force | Out-Null
     }
-    [void](Set-AtlasPathAcl -Path $expanded -CurrentUserOnly:$CurrentUserOnly)
+    if (-not (Set-AtlasPathAcl -Path $expanded -CurrentUserOnly:$CurrentUserOnly)) {
+        throw "Could not protect Atlas directory: $expanded"
+    }
     return $expanded
 }
 
@@ -2655,6 +2661,14 @@ function Get-AtlasLanguagePref {
     return $null
 }
 
+function Get-AtlasToolLanguage {
+    $language = $env:ATLAS_LANG
+    if (-not $language) { $language = Get-AtlasLanguagePref }
+    if (-not $language -or $language -eq ''auto'') { $language = (Get-Culture).TwoLetterISOLanguageName }
+    if ($language -eq ''es'') { return ''es'' }
+    return ''en''
+}
+
 function Set-AtlasLanguagePref {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Language)
@@ -2698,71 +2712,6 @@ function Test-IsAdmin {
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($id)
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
-
-function Invoke-AsAdmin {
-    <#
-    .SYNOPSIS
-    Ejecuta un bloque de código en una nueva ventana de PowerShell elevada.
-    .PARAMETER ScriptBlock
-    Bloque de código a ejecutar.
-    .PARAMETER Title
-    Título de la ventana.
-    .PARAMETER Wait
-    Esperar a que termine antes de volver.
-    #>
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)] [scriptblock]$ScriptBlock,
-        [string]$Title = "Atlas PC Support",
-        [switch]$Wait
-    )
-
-    # Write the block to a per-user secure directory and run with -File instead
-    # of -EncodedCommand. -EncodedCommand triggers AV heuristics on many endpoints.
-    $secureRunDir = Initialize-AtlasSecureDirectory -Path ''%LOCALAPPDATA%\AtlasPC\secure-run''
-    if (-not $secureRunDir) {
-        $secureRunDir = Join-Path $env:LOCALAPPDATA ''AtlasPC\secure-run''
-        if (-not (Test-Path -LiteralPath $secureRunDir)) {
-            New-Item -ItemType Directory -Path $secureRunDir -Force | Out-Null
-        }
-    }
-    $tmp = Join-Path $secureRunDir ("atlas-admin-" + [guid]::NewGuid().ToString(''N'').Substring(0,8) + ".ps1")
-    try {
-        $payload = @(
-            ''$ErrorActionPreference = ''''Continue''''''
-            $ScriptBlock.ToString()
-            ''try { Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue } catch {}''
-        ) -join [Environment]::NewLine
-        [System.IO.File]::WriteAllText($tmp, $payload, [System.Text.UTF8Encoding]::new($true))
-    } catch {
-        Write-Warning "No se pudo escribir script temporal: $_"
-        return $false
-    }
-
-    $psArgs = @(
-        "-NoProfile",
-        "-ExecutionPolicy", "RemoteSigned",
-        "-File", (''"{0}"'' -f $tmp)
-    )
-
-    $startArgs = @{
-        FilePath     = "powershell.exe"
-        ArgumentList = $psArgs
-        Verb         = "RunAs"
-    }
-    if ($Wait) { $startArgs.Wait = $true }
-
-    try {
-        Start-Process @startArgs | Out-Null
-        # Cleanup is best-effort; the elevated process may still be running if -Wait was not set.
-        if ($Wait) { Remove-Item $tmp -ErrorAction SilentlyContinue }
-        return $true
-    } catch {
-        Remove-Item $tmp -ErrorAction SilentlyContinue
-        Write-Warning "No se pudo lanzar ventana elevada: $_"
-        return $false
-    }
 }
 
 
@@ -4253,6 +4202,38 @@ function Invoke-AtlasNativeProcess {
     }
 }
 
+function Confirm-AtlasCopySpace {
+    param([string]$Destination, [Nullable[long]]$SourceBytes)
+    try {
+        $root = [IO.Path]::GetPathRoot($Destination)
+        if ($root -notmatch ''^[A-Za-z]:\\$'') { throw ''Drive letter unavailable.'' }
+        $freeBytes = [IO.DriveInfo]::new($root).AvailableFreeSpace
+    } catch {
+        Write-Warning ''Free space unavailable for the chosen destination. / Espacio libre del destino no evaluado.''
+        return $true
+    }
+    if ($null -ne $SourceBytes -and $SourceBytes -gt $freeBytes) {
+        Write-Warning ''The full source size is greater than destination free space. Incremental may need less. / El origen completo supera el espacio libre.''
+        return ((Read-Host ''Type CONTINUE to proceed / Escribe CONTINUE para continuar'') -ceq ''CONTINUE'')
+    }
+    return $true
+}
+
+function Format-AtlasCopySize {
+    param([long]$Bytes)
+    if ($Bytes -ge 1GB) { return "{0:N2} GB" -f ($Bytes / 1GB) }
+    if ($Bytes -ge 1MB) { return "{0:N1} MB" -f ($Bytes / 1MB) }
+    if ($Bytes -ge 1KB) { return "{0:N0} KB" -f ($Bytes / 1KB) }
+    return "$Bytes B"
+}
+
+function Format-AtlasCopyDuration {
+    param([TimeSpan]$Duration)
+    if ($Duration.TotalHours -ge 1) { return ''{0}h {1}m {2}s'' -f [Math]::Floor($Duration.TotalHours), $Duration.Minutes, $Duration.Seconds }
+    if ($Duration.TotalMinutes -ge 1) { return ''{0}m {1}s'' -f $Duration.Minutes, $Duration.Seconds }
+    return ''{0:N1}s'' -f $Duration.TotalSeconds
+}
+
 function Get-AtlasCopyInventory {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Source,[ValidateRange(0,1000)][int]$SampleSize=0,
@@ -4750,23 +4731,34 @@ function Get-AtlasReportTrace {
 
 function Get-AtlasHandoverChecklist {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string[]]$Items)
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string[]]$Items, [string[]]$AlternateItems)
     if (-not $Items.Count) { throw ''Checklist items are required.'' }
     if (Test-Path -LiteralPath $Path) {
         Assert-AtlasPlainFile $Path
         $state = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
         if ($state.SchemaVersion -ne 1 -or $state.HandoverId -cnotmatch ''^[a-f0-9]{32}$'' -or -not $state.Trace -or @($state.Items).Count -ne $Items.Count) { throw ''Unsupported checklist schema or changed item count; start a new handover.'' }
+        $storedTexts = @($state.Items | ForEach-Object Text)
+        $separator = [string][char]0
+        if (($storedTexts -join $separator) -cne ($Items -join $separator) -and
+            ($AlternateItems.Count -ne $Items.Count -or ($storedTexts -join $separator) -cne ($AlternateItems -join $separator))) {
+            throw ''Invalid checklist item labels. Existing evidence was not changed.''
+        }
         for ($index = 0; $index -lt $Items.Count; $index++) {
             $row = $state.Items[$index]
-            if ($row.Id -ne ($index + 1) -or $row.Text -cne $Items[$index] -or
+            if ($row.Id -ne ($index + 1) -or
                 $row.State -notin @(''NotVerified'',''ManualConfirmed'',''NotApplicable'') -or
                 ($row.State -ne ''NotVerified'' -and (-not $row.CheckedUtc -or -not $row.Evidence))) { throw ''Invalid checklist entry. Existing evidence was not changed.'' }
+            $row.Text = $Items[$index]
         }
+        $fileId = [IO.Path]::GetFileNameWithoutExtension($Path)
+        if ($fileId -cmatch ''^[a-f0-9]{32}$'') { $state.HandoverId = $fileId }
         return $state
     }
     $index = 0
+    $fileId = [IO.Path]::GetFileNameWithoutExtension($Path)
+    if ($fileId -cnotmatch ''^[a-f0-9]{32}$'') { $fileId = [guid]::NewGuid().ToString(''N'') }
     return [pscustomobject][ordered]@{
-        SchemaVersion = 1; HandoverId = [guid]::NewGuid().ToString(''N'')
+        SchemaVersion = 1; HandoverId = $fileId
         Trace = Get-AtlasReportTrace -Tool ''PC Handover''
         Items = @($Items | ForEach-Object { $index++; [pscustomobject]@{ Id=$index; Text=$_; State=''NotVerified''; CheckedUtc=$null; Evidence=$null } })
     }
@@ -4779,13 +4771,30 @@ function Save-AtlasHandoverChecklist {
     Assert-AtlasPlainDirectory $directory
     if (Test-Path -LiteralPath $Path) { Assert-AtlasPlainFile $Path }
     $temporary = Join-Path $directory (''checklist-'' + [guid]::NewGuid().ToString(''N'') + ''.tmp'')
+    $lockPath = $Path + ''.lock''
+    if (Test-Path -LiteralPath $lockPath) { Assert-AtlasPlainFile $lockPath }
+    $lock = [IO.File]::Open($lockPath, ''OpenOrCreate'', ''ReadWrite'', ''None'')
     try {
-        $json = $Checklist | ConvertTo-Json -Depth 8
+        if ([IO.File]::Exists($Path)) {
+            Assert-AtlasPlainFile $Path
+            $current = [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json -ErrorAction Stop
+            if ([string]$current.Revision -cne [string]$Checklist.Revision) {
+                throw ''This handover was updated in another window. Reopen its ID before saving more evidence.''
+            }
+        }
+        $revision = [guid]::NewGuid().ToString(''N'')
+        $next = $Checklist.PSObject.Copy()
+        $next | Add-Member -NotePropertyName Revision -NotePropertyValue $revision -Force
+        $json = $next | ConvertTo-Json -Depth 8
         [IO.File]::WriteAllText($temporary, $json, [Text.UTF8Encoding]::new($false))
         Get-AtlasHandoverChecklist -Path $temporary -Items @($Checklist.Items | ForEach-Object Text) | Out-Null
         if ([IO.File]::Exists($Path)) { [IO.File]::Replace($temporary, $Path, ($Path + ''.previous''), $true) }
         else { [IO.File]::Move($temporary, $Path) }
-    } finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force } }
+        $Checklist | Add-Member -NotePropertyName Revision -NotePropertyValue $revision -Force
+    } finally {
+        $lock.Dispose()
+        if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force }
+    }
 }
 '
 
@@ -4932,13 +4941,17 @@ function Set-AtlasPathAcl {
         $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
         if (-not $sid) { return $false }
 
-        & icacls $Path '/inheritance:r' | Out-Null
-        & icacls $Path '/grant:r' ("*{0}:{1}" -f $sid, $perm) | Out-Null
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+        Assert-AtlasPlainDirectory $(if ($item.PSIsContainer) { $item.FullName } else { $item.DirectoryName })
+        $grants = @("*${sid}:$perm")
         if (-not $CurrentUserOnly) {
-            & icacls $Path '/grant:r' ("*S-1-5-18:{0}" -f $perm) | Out-Null
-            & icacls $Path '/grant:r' ("*S-1-5-32-544:{0}" -f $perm) | Out-Null
+            $grants += @("*S-1-5-18:$perm", "*S-1-5-32-544:$perm")
         }
-        return $true
+        $icaclsPath = Join-Path $env:SystemRoot 'System32/icacls.exe'
+        & $icaclsPath $item.FullName '/grant:r' @grants | Out-Null
+        if ($LASTEXITCODE -ne 0) { return $false }
+        & $icaclsPath $item.FullName '/inheritance:r' | Out-Null
+        return ($LASTEXITCODE -eq 0)
     } catch {
         return $false
     }
@@ -4956,7 +4969,9 @@ function Initialize-AtlasSecureDirectory {
     if (-not (Test-Path -LiteralPath $expanded)) {
         New-Item -ItemType Directory -Path $expanded -Force | Out-Null
     }
-    [void](Set-AtlasPathAcl -Path $expanded -CurrentUserOnly:$CurrentUserOnly)
+    if (-not (Set-AtlasPathAcl -Path $expanded -CurrentUserOnly:$CurrentUserOnly)) {
+        throw "Could not protect Atlas directory: $expanded"
+    }
     return $expanded
 }
 
@@ -5529,6 +5544,14 @@ function Get-AtlasLanguagePref {
     return $null
 }
 
+function Get-AtlasToolLanguage {
+    $language = $env:ATLAS_LANG
+    if (-not $language) { $language = Get-AtlasLanguagePref }
+    if (-not $language -or $language -eq 'auto') { $language = (Get-Culture).TwoLetterISOLanguageName }
+    if ($language -eq 'es') { return 'es' }
+    return 'en'
+}
+
 function Set-AtlasLanguagePref {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Language)
@@ -5572,71 +5595,6 @@ function Test-IsAdmin {
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($id)
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
-
-function Invoke-AsAdmin {
-    <#
-    .SYNOPSIS
-    Ejecuta un bloque de código en una nueva ventana de PowerShell elevada.
-    .PARAMETER ScriptBlock
-    Bloque de código a ejecutar.
-    .PARAMETER Title
-    Título de la ventana.
-    .PARAMETER Wait
-    Esperar a que termine antes de volver.
-    #>
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)] [scriptblock]$ScriptBlock,
-        [string]$Title = "Atlas PC Support",
-        [switch]$Wait
-    )
-
-    # Write the block to a per-user secure directory and run with -File instead
-    # of -EncodedCommand. -EncodedCommand triggers AV heuristics on many endpoints.
-    $secureRunDir = Initialize-AtlasSecureDirectory -Path '%LOCALAPPDATA%\AtlasPC\secure-run'
-    if (-not $secureRunDir) {
-        $secureRunDir = Join-Path $env:LOCALAPPDATA 'AtlasPC\secure-run'
-        if (-not (Test-Path -LiteralPath $secureRunDir)) {
-            New-Item -ItemType Directory -Path $secureRunDir -Force | Out-Null
-        }
-    }
-    $tmp = Join-Path $secureRunDir ("atlas-admin-" + [guid]::NewGuid().ToString('N').Substring(0,8) + ".ps1")
-    try {
-        $payload = @(
-            '$ErrorActionPreference = ''Continue'''
-            $ScriptBlock.ToString()
-            'try { Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue } catch {}'
-        ) -join [Environment]::NewLine
-        [System.IO.File]::WriteAllText($tmp, $payload, [System.Text.UTF8Encoding]::new($true))
-    } catch {
-        Write-Warning "No se pudo escribir script temporal: $_"
-        return $false
-    }
-
-    $psArgs = @(
-        "-NoProfile",
-        "-ExecutionPolicy", "RemoteSigned",
-        "-File", ('"{0}"' -f $tmp)
-    )
-
-    $startArgs = @{
-        FilePath     = "powershell.exe"
-        ArgumentList = $psArgs
-        Verb         = "RunAs"
-    }
-    if ($Wait) { $startArgs.Wait = $true }
-
-    try {
-        Start-Process @startArgs | Out-Null
-        # Cleanup is best-effort; the elevated process may still be running if -Wait was not set.
-        if ($Wait) { Remove-Item $tmp -ErrorAction SilentlyContinue }
-        return $true
-    } catch {
-        Remove-Item $tmp -ErrorAction SilentlyContinue
-        Write-Warning "No se pudo lanzar ventana elevada: $_"
-        return $false
-    }
 }
 
 
@@ -7127,6 +7085,38 @@ function Invoke-AtlasNativeProcess {
     }
 }
 
+function Confirm-AtlasCopySpace {
+    param([string]$Destination, [Nullable[long]]$SourceBytes)
+    try {
+        $root = [IO.Path]::GetPathRoot($Destination)
+        if ($root -notmatch '^[A-Za-z]:\\$') { throw 'Drive letter unavailable.' }
+        $freeBytes = [IO.DriveInfo]::new($root).AvailableFreeSpace
+    } catch {
+        Write-Warning 'Free space unavailable for the chosen destination. / Espacio libre del destino no evaluado.'
+        return $true
+    }
+    if ($null -ne $SourceBytes -and $SourceBytes -gt $freeBytes) {
+        Write-Warning 'The full source size is greater than destination free space. Incremental may need less. / El origen completo supera el espacio libre.'
+        return ((Read-Host 'Type CONTINUE to proceed / Escribe CONTINUE para continuar') -ceq 'CONTINUE')
+    }
+    return $true
+}
+
+function Format-AtlasCopySize {
+    param([long]$Bytes)
+    if ($Bytes -ge 1GB) { return "{0:N2} GB" -f ($Bytes / 1GB) }
+    if ($Bytes -ge 1MB) { return "{0:N1} MB" -f ($Bytes / 1MB) }
+    if ($Bytes -ge 1KB) { return "{0:N0} KB" -f ($Bytes / 1KB) }
+    return "$Bytes B"
+}
+
+function Format-AtlasCopyDuration {
+    param([TimeSpan]$Duration)
+    if ($Duration.TotalHours -ge 1) { return '{0}h {1}m {2}s' -f [Math]::Floor($Duration.TotalHours), $Duration.Minutes, $Duration.Seconds }
+    if ($Duration.TotalMinutes -ge 1) { return '{0}m {1}s' -f $Duration.Minutes, $Duration.Seconds }
+    return '{0:N1}s' -f $Duration.TotalSeconds
+}
+
 function Get-AtlasCopyInventory {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Source,[ValidateRange(0,1000)][int]$SampleSize=0,
@@ -7624,23 +7614,34 @@ function Get-AtlasReportTrace {
 
 function Get-AtlasHandoverChecklist {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string[]]$Items)
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string[]]$Items, [string[]]$AlternateItems)
     if (-not $Items.Count) { throw 'Checklist items are required.' }
     if (Test-Path -LiteralPath $Path) {
         Assert-AtlasPlainFile $Path
         $state = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
         if ($state.SchemaVersion -ne 1 -or $state.HandoverId -cnotmatch '^[a-f0-9]{32}$' -or -not $state.Trace -or @($state.Items).Count -ne $Items.Count) { throw 'Unsupported checklist schema or changed item count; start a new handover.' }
+        $storedTexts = @($state.Items | ForEach-Object Text)
+        $separator = [string][char]0
+        if (($storedTexts -join $separator) -cne ($Items -join $separator) -and
+            ($AlternateItems.Count -ne $Items.Count -or ($storedTexts -join $separator) -cne ($AlternateItems -join $separator))) {
+            throw 'Invalid checklist item labels. Existing evidence was not changed.'
+        }
         for ($index = 0; $index -lt $Items.Count; $index++) {
             $row = $state.Items[$index]
-            if ($row.Id -ne ($index + 1) -or $row.Text -cne $Items[$index] -or
+            if ($row.Id -ne ($index + 1) -or
                 $row.State -notin @('NotVerified','ManualConfirmed','NotApplicable') -or
                 ($row.State -ne 'NotVerified' -and (-not $row.CheckedUtc -or -not $row.Evidence))) { throw 'Invalid checklist entry. Existing evidence was not changed.' }
+            $row.Text = $Items[$index]
         }
+        $fileId = [IO.Path]::GetFileNameWithoutExtension($Path)
+        if ($fileId -cmatch '^[a-f0-9]{32}$') { $state.HandoverId = $fileId }
         return $state
     }
     $index = 0
+    $fileId = [IO.Path]::GetFileNameWithoutExtension($Path)
+    if ($fileId -cnotmatch '^[a-f0-9]{32}$') { $fileId = [guid]::NewGuid().ToString('N') }
     return [pscustomobject][ordered]@{
-        SchemaVersion = 1; HandoverId = [guid]::NewGuid().ToString('N')
+        SchemaVersion = 1; HandoverId = $fileId
         Trace = Get-AtlasReportTrace -Tool 'PC Handover'
         Items = @($Items | ForEach-Object { $index++; [pscustomobject]@{ Id=$index; Text=$_; State='NotVerified'; CheckedUtc=$null; Evidence=$null } })
     }
@@ -7653,13 +7654,30 @@ function Save-AtlasHandoverChecklist {
     Assert-AtlasPlainDirectory $directory
     if (Test-Path -LiteralPath $Path) { Assert-AtlasPlainFile $Path }
     $temporary = Join-Path $directory ('checklist-' + [guid]::NewGuid().ToString('N') + '.tmp')
+    $lockPath = $Path + '.lock'
+    if (Test-Path -LiteralPath $lockPath) { Assert-AtlasPlainFile $lockPath }
+    $lock = [IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None')
     try {
-        $json = $Checklist | ConvertTo-Json -Depth 8
+        if ([IO.File]::Exists($Path)) {
+            Assert-AtlasPlainFile $Path
+            $current = [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json -ErrorAction Stop
+            if ([string]$current.Revision -cne [string]$Checklist.Revision) {
+                throw 'This handover was updated in another window. Reopen its ID before saving more evidence.'
+            }
+        }
+        $revision = [guid]::NewGuid().ToString('N')
+        $next = $Checklist.PSObject.Copy()
+        $next | Add-Member -NotePropertyName Revision -NotePropertyValue $revision -Force
+        $json = $next | ConvertTo-Json -Depth 8
         [IO.File]::WriteAllText($temporary, $json, [Text.UTF8Encoding]::new($false))
         Get-AtlasHandoverChecklist -Path $temporary -Items @($Checklist.Items | ForEach-Object Text) | Out-Null
         if ([IO.File]::Exists($Path)) { [IO.File]::Replace($temporary, $Path, ($Path + '.previous'), $true) }
         else { [IO.File]::Move($temporary, $Path) }
-    } finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force } }
+        $Checklist | Add-Member -NotePropertyName Revision -NotePropertyValue $revision -Force
+    } finally {
+        $lock.Dispose()
+        if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force }
+    }
 }
 
 
@@ -7677,19 +7695,7 @@ function Get-AtlasSecureRunDir {
     [CmdletBinding()]
     param()
 
-    if ($script:AtlasSecureRunDir -and (Test-Path -LiteralPath $script:AtlasSecureRunDir)) {
-        return $script:AtlasSecureRunDir
-    }
-
-    $dir = Initialize-AtlasSecureDirectory -Path '%LOCALAPPDATA%\AtlasPC\secure-run'
-    if (-not $dir) {
-        $dir = Expand-AtlasPath '%LOCALAPPDATA%\AtlasPC\secure-run'
-        if (-not (Test-Path -LiteralPath $dir)) {
-            New-Item -ItemType Directory -Path $dir -Force | Out-Null
-        }
-    }
-    $script:AtlasSecureRunDir = $dir
-    return $script:AtlasSecureRunDir
+    Initialize-AtlasSecureDirectory -Path '%LOCALAPPDATA%\AtlasPC\secure-run'
 }
 
 function Get-AtlasSHA256 {
@@ -7902,10 +7908,12 @@ function Invoke-AtlasTool {
         AtlasManifestSha256 = $script:AtlasManifestSha256
         AtlasDevelopmentMode = [bool]$script:AtlasDevelopmentMode
         AtlasOfflineRoot = $env:ATLAS_OFFLINE_ROOT
+        AtlasToolLanguage = $script:AtlasCurrentLang
     } | ConvertTo-Json -Compress
     [void]$sb.AppendLine("`$atlasContext = '" + $context.Replace("'", "''") + "' | ConvertFrom-Json")
     [void]$sb.AppendLine('foreach ($entry in $atlasContext.PSObject.Properties) { Set-Variable -Name $entry.Name -Value $entry.Value -Scope Script }')
     [void]$sb.AppendLine('$env:ATLAS_OFFLINE_ROOT = $script:AtlasOfflineRoot')
+    [void]$sb.AppendLine('if ($script:AtlasToolLanguage) { $env:ATLAS_LANG = $script:AtlasToolLanguage }')
     $toolContract = $Tool | ConvertTo-Json -Depth 12 -Compress
     [void]$sb.AppendLine("`$atlasToolContract = ConvertFrom-AtlasJson '" + $toolContract.Replace("'", "''") + "'")
     [void]$sb.AppendLine('$availability = Test-AtlasToolAvailability -Tool $atlasToolContract -Capabilities (Get-AtlasPlatformCapabilities -Refresh)')
@@ -7936,7 +7944,7 @@ function Invoke-AtlasTool {
     if (-not (Test-Path -LiteralPath $tempDir)) {
         New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
     }
-    $stamp       = "$($Tool.id)-$(Get-Random)"
+    $stamp       = [guid]::NewGuid().ToString('N')
     $tempScript  = Join-Path $tempDir "run-$stamp.ps1"
 
     $utf8WithBom = [System.Text.UTF8Encoding]::new($true)
@@ -7956,7 +7964,8 @@ function Invoke-AtlasTool {
             return
         }
     } catch {
-        Write-AtlasLog "No se pudo validar parser del wrapper temporal: $_" -Level WARN -Tool 'Runner'
+        Remove-Item -LiteralPath $tempScript -Force -ErrorAction SilentlyContinue
+        throw
     }
 
     $psArgs = @(
@@ -7976,13 +7985,46 @@ function Invoke-AtlasTool {
         $startArgs.Verb = 'RunAs'
     }
 
+    $wrapperLock = $null
     try {
-        Start-Process @startArgs | Out-Null
+        if ($startArgs.Verb -eq 'RunAs') {
+            Assert-AtlasPlainFile $tempScript
+            $wrapperLock = [IO.File]::Open($tempScript, 'Open', 'Read', 'Read')
+            $reader = [IO.StreamReader]::new($wrapperLock, $utf8WithBom, $true, 4096, $true)
+            try {
+                if ($reader.ReadToEnd() -cne $sb.ToString()) { throw 'The launch script changed before elevation.' }
+            } finally { $reader.Dispose() }
+            $child = Start-Process @startArgs -PassThru
+            if ($child -and -not $child.HasExited) {
+                $child.EnableRaisingEvents = $true
+                $eventId = "AtlasTool-$stamp"
+                $cleanup = @{ Lock = $wrapperLock; Path = $tempScript }
+                Register-ObjectEvent -InputObject $child -EventName Exited -SourceIdentifier $eventId -MessageData $cleanup -Action {
+                    $Event.MessageData.Lock.Dispose()
+                    Remove-Item -LiteralPath $Event.MessageData.Path -Force -ErrorAction SilentlyContinue
+                    $Sender.Dispose()
+                    Unregister-Event -SourceIdentifier $Event.SourceIdentifier -ErrorAction SilentlyContinue
+                } | Out-Null
+                if ($child.HasExited) {
+                    Unregister-Event -SourceIdentifier $eventId -ErrorAction SilentlyContinue
+                } else {
+                    $wrapperLock = $null
+                }
+            }
+        } else {
+            Start-Process @startArgs | Out-Null
+        }
     } catch {
         $errMsg = "No se pudo lanzar la tool '$($Tool.name)': $($_.Exception.Message)"
         Write-AtlasLog $errMsg -Level ERROR -Tool 'Runner'
         [System.Windows.MessageBox]::Show($errMsg, 'Atlas PC Support', 'OK', 'Error') | Out-Null
+        if ($wrapperLock) { $wrapperLock.Dispose() }
         Remove-Item -LiteralPath $tempScript -Force -ErrorAction SilentlyContinue
+    } finally {
+        if ($wrapperLock) {
+            $wrapperLock.Dispose()
+            Remove-Item -LiteralPath $tempScript -Force -ErrorAction SilentlyContinue
+        }
     }
 }
 

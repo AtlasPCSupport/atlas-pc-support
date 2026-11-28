@@ -752,13 +752,12 @@ Describe 'Audit phase 1: classic DNS and aggregate keyboard evidence' {
         Get-KDMonitorCount @()|Should -Be 0
         Get-KDMonitorCount @([pscustomobject]@{Time='legacy';Key='fixture'})|Should -Be 0
     }
-    It 'uses the aggregate in the real quick diagnosis: <Count>' -ForEach @(@{Count=0},@{Count=17}) {
+    It 'does not equate guided key presses with unexpected input: <Count>' -ForEach @(@{Count=0},@{Count=17}) {
         $script:L=@{FindingMonitor='Monitor events {0}';RecMonitor='Observe';FindingOk='No findings';RecOk='Review';ResultObs='Observation'}
         $script:KeyboardDoctorReport=@{Manual=@{};Monitor=@([pscustomobject]@{Scope='FocusedWindow';Count=$Count});Findings=@();Recommendations=@();Result=''}
         Invoke-KDQuickDiagnosis|Out-Null
         $findings=@($script:KeyboardDoctorReport.Findings|Where-Object Finding -like 'Monitor events *')
-        if($Count -eq 0){$findings.Count|Should -Be 0}
-        else {$findings.Count|Should -Be 1;$findings[0].Finding|Should -Be "Monitor events $Count"}
+        $findings.Count | Should -Be 0
     }
 }
 
@@ -2114,5 +2113,28 @@ Describe 'DNS origin and dual-family restoration' {
         $s|ConvertTo-Json -Depth 8|Set-Content $path
         {Restore-AtlasDnsSnapshot -Path $path}|Should -Throw '*address family*'
         Should -Invoke Set-DnsClientServerAddress -Times 0 -Exactly
+    }
+}
+Describe 'Robocopy incremental arguments and shared copy duration' {
+    BeforeAll {
+        $repo = Split-Path -Parent $PSScriptRoot
+        . (Join-Path $PSScriptRoot 'SourceTestHelpers.ps1')
+        . (Get-TestFunction $repo 'src/tools/Invoke-Robocopy.ps1' 'Start-SmartCopy')
+        . (Get-TestFunction $repo 'src/lib/Operations.ps1' 'Format-AtlasCopyDuration')
+        function Assert-AtlasCopyDestination { param($Source,$Destination) }
+        function _Write-AtlasStepCompat { param($Message,$FallbackColor) }
+        function Invoke-AtlasNativeProcess { param($FilePath,$Arguments,$TimeoutSeconds,$SuccessCodes,[switch]$NoCapture) throw 'Native copy blocked in test' }
+    }
+    It 'excludes older files in incremental mode for a single file or folder' -ForEach @(@{IsFile=$true}, @{IsFile=$false}) {
+        $L = @{ModeIncrL='INCREMENTAL';ResultLine='{0}';TimeLine='{0}';LogLine='{0}';CopyingHdr='{0}'}
+        Mock Invoke-AtlasNativeProcess { @{State='Correct';ExitCode=0} }
+        $source = if ($IsFile) { Join-Path $TestDrive 'source.txt' } else { $TestDrive }
+        $result = Start-SmartCopy -Origen $source -Destino (Join-Path $TestDrive 'destination') -IsFile $IsFile -FileName 'source.txt' -MT 1 -DiskType SSD -Mode INCREMENTAL
+        $result.OK | Should -BeTrue
+        Should -Invoke Invoke-AtlasNativeProcess -Times 1 -Exactly -ParameterFilter { $Arguments -match '(?:^| )/XO(?: |$)' }
+    }
+    It 'displays elapsed time without rounding minutes or hours up' {
+        Format-AtlasCopyDuration ([TimeSpan]::FromSeconds(110)) | Should -Be '1m 50s'
+        Format-AtlasCopyDuration ([TimeSpan]::FromMinutes(110)) | Should -Be '1h 50m 0s'
     }
 }

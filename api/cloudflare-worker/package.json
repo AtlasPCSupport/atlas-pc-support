@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Versioned Cloudflare Worker for toolspanel.atlaspcsupport.com",
   "scripts": {
-    "deploy": "wrangler deploy",
+    "deploy": "pwsh -NoProfile -File ./publish-release.ps1",
     "dev": "wrangler dev",
     "tail": "wrangler tail",
     "test": "node --test"

@@ -12,19 +12,6 @@ function Invoke-PrinterDoctor {
 
     $ErrorActionPreference = 'Stop'
 
-    function _Atlas-DetectLang {
-        if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-        try {
-            $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-            if (Test-Path -LiteralPath $cfg) {
-                $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-                if ($obj.language) { return [string]$obj.language }
-            }
-        } catch {}
-        $sys = (Get-Culture).TwoLetterISOLanguageName
-        if ($sys -eq 'es') { return 'es' }
-        return 'en'
-    }
 
     $T = @{
         en = @{
@@ -204,7 +191,7 @@ function Invoke-PrinterDoctor {
             HtmlLang='es'
         }
     }
-    $lang = _Atlas-DetectLang
+    $lang = Get-AtlasToolLanguage
     if (-not $T.ContainsKey($lang)) { $lang = 'en' }
     $L = $T[$lang]
     $atlasToolkitReady = [bool](Get-Command Write-AtlasHeader -ErrorAction SilentlyContinue)
@@ -332,7 +319,6 @@ function Invoke-PrinterDoctor {
         $events = @()
         $queries = @(
             @{ LogName='Microsoft-Windows-PrintService/Admin'; StartTime=$since; Level=1,2,3 }
-            @{ LogName='System'; ProviderName='Microsoft-Windows-PrintSpooler'; StartTime=$since; Level=1,2,3 }
         )
         $script:PrinterDoctorReport.Coverage['Events'] = 'Observed'
         foreach ($q in $queries) {
