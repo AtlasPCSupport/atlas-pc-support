@@ -13,7 +13,7 @@
                     Name = $_.Name; Description = $_.Description
                     LicenseStatusCode = $_.LicenseStatus
                     Status = if ($_.LicenseStatus -eq 1) { 'Licensed (reported locally by Windows)' } else { 'Not confirmed licensed; inspect native status code' }
-                    PartialProductKey = '[HIDDEN]'
+                    PartialProductKey = $_.PartialProductKey
                 }
             })
         }
@@ -22,7 +22,7 @@
         Write-AtlasHeader 'Licencias / License inventory'
         Write-Host '[1] Consultar estado local Windows/Office (sin claves completas)'
         Write-Host '[2] Revelar clave OEM de este equipo, con confirmacion'
-        Write-Host '[3] Exportar inventario redactado'
+        Write-Host '[3] Exportar inventario (JSON)'
         Write-Host '[4] Abrir Activacion de Windows'
         Write-Host '[0] Volver'
         try {
@@ -42,7 +42,7 @@
                 }
                 '3' {
                     $path = Get-AtlasReportPath -Prefix 'License-inventory' -Extension 'json'
-                    $report = Protect-AtlasReportObject (Get-LicenseInventory)
+                    $report = Get-LicenseInventory
                     [IO.File]::WriteAllText($path, ($report | ConvertTo-Json -Depth 8), [Text.UTF8Encoding]::new($false))
                     Write-AtlasSuccess "Inventario guardado: $path"
                 }

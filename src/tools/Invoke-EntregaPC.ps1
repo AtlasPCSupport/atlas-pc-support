@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # Invoke-EntregaPC  ->  PC Handover Report
 #
 # i18n: Option A (en default + full es secondary). Function name
@@ -689,7 +689,7 @@ function Generar-ChecklistEntrega {
             $note = Read-Host 'Evidencia o motivo (sin claves, contrasenas ni datos personales)'
             if ([string]::IsNullOrWhiteSpace($note) -or $note.Length -gt 500) { Write-AtlasWarn 'Evidencia requerida, maximo 500 caracteres.'; continue }
             $row.State = if ($state -eq 'C') { 'ManualConfirmed' } else { 'NotApplicable' }
-            $row.Evidence = Protect-AtlasReportText $note
+            $row.Evidence = $note
             $row.CheckedUtc = [datetime]::UtcNow.ToString('o')
         } else { continue }
         Save-AtlasHandoverChecklist -Path $checklistPath -Checklist $checklist
@@ -709,17 +709,19 @@ function Generar-ChecklistEntrega {
 
     $now = Get-Date
     $generated = $now.ToString('yyyy-MM-dd HH:mm:ss')
-    $hostName  = '[REDACTED]'
-    $userName  = '[REDACTED]'
+    $hostName  = $env:COMPUTERNAME
+    $userName  = $env:USERNAME
 
     $equipoRows = @()
     try {
         $cs   = Get-CimInstance -OperationTimeoutSec 10 Win32_ComputerSystem -ErrorAction Stop
         $os   = Get-CimInstance -OperationTimeoutSec 10 Win32_OperatingSystem -ErrorAction Stop
+        $bios = Get-CimInstance -OperationTimeoutSec 10 Win32_BIOS -ErrorAction SilentlyContinue
+        $biosSerial = if ($bios -and $bios.SerialNumber) { [string]$bios.SerialNumber } else { 'N/A' }
         $equipoRows += _Row $L.RowName  $hostName
         $equipoRows += _Row $L.RowMaker ($cs.Manufacturer)
         $equipoRows += _Row $L.RowModel ($cs.Model)
-        $equipoRows += _Row $L.RowBios  '[REDACTED]'
+        $equipoRows += _Row $L.RowBios  $biosSerial
         $equipoRows += _Row $L.RowOs    ($os.Caption)
         $equipoRows += _Row $L.RowVer   ($os.Version)
         $equipoRows += _Row $L.RowBuild ($os.BuildNumber)
@@ -741,8 +743,21 @@ function Generar-ChecklistEntrega {
     $usuariosHtml = ''
     $adminsHtml   = ''
     try {
-        $usuariosHtml = '<li>[REDACTED: account names omitted]</li>'
-        $adminsHtml = '<li>[REDACTED: administrator names omitted]</li>'
+        $enabledUsers = @(Get-AtlasLocalUsersList | Where-Object { $_.Enabled })
+        if ($enabledUsers.Count) {
+            $usuariosHtml = ($enabledUsers | ForEach-Object {
+                $full = if ($_.FullName) { " ($(_Esc-Html $_.FullName))" } else { '' }
+                "<li>$(_Esc-Html $_.Name)$full</li>"
+            }) -join ''
+        } else {
+            $usuariosHtml = '<li class="muted">N/A</li>'
+        }
+        $adminMembers = @(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction Stop)
+        if ($adminMembers.Count) {
+            $adminsHtml = ($adminMembers | ForEach-Object { "<li>$(_Esc-Html $_.Name)</li>" }) -join ''
+        } else {
+            $adminsHtml = '<li class="muted">N/A</li>'
+        }
     } catch {
         $usuariosHtml = "<li class='err'>$($L.ErrUsers -f (_Esc-Html $_.Exception.Message))</li>"
     }
@@ -755,8 +770,8 @@ function Generar-ChecklistEntrega {
             $rk = $v.KeyProtector | Where-Object { $_.KeyProtectorType -eq 'RecoveryPassword' }
             $keys = ''
             foreach ($r in $rk) {
-                $maskedKey = "[Recovery protector present; backup not verified by this report]"
-                $keys += "<div class='key-block'><code>$(_Esc-Html $maskedKey)</code></div>"
+                $keyLine = if ($r.RecoveryPassword) { "ID: $($r.KeyProtectorId) | Key: $($r.RecoveryPassword)" } else { "ID: $($r.KeyProtectorId)" }
+                $keys += "<div class='key-block'><code>$(_Esc-Html $keyLine)</code></div>"
             }
             $bitlockerRows += "<tr><th>$(_Esc-Html $v.MountPoint)</th><td>$status$keys</td></tr>"
         }
@@ -770,7 +785,8 @@ function Generar-ChecklistEntrega {
         Get-PhysicalDisk -ErrorAction Stop | ForEach-Object {
             $health = _Esc-Html "$($_.HealthStatus)"
             $cls = if ($_.HealthStatus -eq 'Healthy') { 'ok' } elseif ($_.HealthStatus -eq 'Warning') { 'warn' } else { 'err' }
-            $discosHtml += "<tr><td>$(_Esc-Html $_.FriendlyName)</td><td>[REDACTED]</td><td>$("{0:N0} GB" -f ($_.Size/1GB))</td><td class='$cls'>$health</td><td>$(_Esc-Html $_.MediaType)</td></tr>"
+            $diskSerial = if ($_.SerialNumber) { ([string]$_.SerialNumber).Trim() } else { 'N/A' }
+            $discosHtml += "<tr><td>$(_Esc-Html $_.FriendlyName)</td><td>$(_Esc-Html $diskSerial)</td><td>$("{0:N0} GB" -f ($_.Size/1GB))</td><td class='$cls'>$health</td><td>$(_Esc-Html $_.MediaType)</td></tr>"
         }
         $discosHtml += '</tbody></table>'
     } catch {
@@ -783,7 +799,8 @@ function Generar-ChecklistEntrega {
         Get-Volume -ErrorAction Stop | Where-Object { $_.DriveLetter } | Sort-Object DriveLetter | ForEach-Object {
             $pctFree = if ($_.Size -gt 0) { [int](($_.SizeRemaining/$_.Size)*100) } else { 0 }
             $cls = if ($pctFree -lt 10) { 'err' } elseif ($pctFree -lt 20) { 'warn' } else { 'ok' }
-            $volumenesHtml += "<tr><td><strong>$($_.DriveLetter):</strong></td><td>[REDACTED]</td><td class='$cls'>$("{0:N1} GB" -f ($_.SizeRemaining/1GB)) ($pctFree%)</td><td>$("{0:N1} GB" -f ($_.Size/1GB))</td><td>$(_Esc-Html $_.FileSystem)</td></tr>"
+            $volLabel = if ($_.FileSystemLabel) { [string]$_.FileSystemLabel } else { '' }
+            $volumenesHtml += "<tr><td><strong>$($_.DriveLetter):</strong></td><td>$(_Esc-Html $volLabel)</td><td class='$cls'>$("{0:N1} GB" -f ($_.SizeRemaining/1GB)) ($pctFree%)</td><td>$("{0:N1} GB" -f ($_.Size/1GB))</td><td>$(_Esc-Html $_.FileSystem)</td></tr>"
         }
         $volumenesHtml += '</tbody></table>'
     } catch {
@@ -962,7 +979,7 @@ function Generar-ChecklistEntrega {
     try {
         $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
         $out = Join-Path $handoverDir "handover-$handoverId-$stamp.html"
-        Protect-AtlasReportText $html | Set-Content -LiteralPath $out -Encoding UTF8 -ErrorAction Stop
+        Set-Content -LiteralPath $out -Value $html -Encoding UTF8 -ErrorAction Stop
         Write-Host ""
         Write-Host $L.HtmlSavedOk -ForegroundColor Green
         Write-Host "   $out" -ForegroundColor White

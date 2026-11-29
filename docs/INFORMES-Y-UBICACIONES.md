@@ -15,10 +15,11 @@ es la referencia; las carpetas de Windows pueden estar redirigidas.
 | USB | usb-dependency-status.json en la raíz del pack; no homologación de proveedores |
 | Logs Atlas | LocalAppData/AtlasPC/logs; logs operativos locales sin redacción |
 
-Los exportadores compartidos añaden trazabilidad y redactan identificadores
-reconocidos. Revisar texto libre antes de compartir. Redacción no implica cifrado
-ni eliminación de los originales. Logs nativos/captura explícita de procesos pueden
-contener datos sin redactar.
+Los exportadores compartidos añaden trazabilidad y conservan los datos completos
+del informe sin redacción por defecto (equipo, serie, red, cuentas y detalles
+técnicos). Revisar el contenido antes de compartirlo con terceros. Existe el
+parámetro opcional `-Redact` en `Write-AtlasShareableReport` cuando se requiera
+exportar una copia anonimizada.
 
 Snapshots, claves BitLocker y backups conservan datos necesarios para restaurar:
 no redactarlos. Custodiarlos aparte, con destinatario/destino acordado; no subirlos

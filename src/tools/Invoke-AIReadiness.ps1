@@ -591,7 +591,7 @@ tr:nth-child(even){background:#f8fafc}
 <div class="card"><strong>$($L.Score)</strong><div class="score">$($Report.Score)/100</div></div>
 <div class="card"><strong>$($L.Verdict)</strong><br><span class="badge $badgeClass">$(ConvertTo-AIRHtml $Report.Verdict)</span></div>
 <div class="card"><strong>$($L.Mode)</strong><br>$(ConvertTo-AIRHtml $Report.RecommendedMode)</div>
-<div class="card"><strong>$($L.Client)</strong><br>[REDACTED]<br><strong>$($L.Consultant)</strong><br>[REDACTED]</div>
+<div class="card"><strong>$($L.Client)</strong><br>$(ConvertTo-AIRHtml $Report.ClientName)<br><strong>$($L.Consultant)</strong><br>$(ConvertTo-AIRHtml $Report.ConsultantName)</div>
 <div class="card"><strong>$($L.Computer)</strong><br>$(ConvertTo-AIRHtml $Report.ComputerName)<br>$(ConvertTo-AIRHtml $Report.Manufacturer) $(ConvertTo-AIRHtml $Report.Model)</div>
 <div class="card"><strong>$($L.OS)</strong><br>$(ConvertTo-AIRHtml $Report.OS)<br><strong>$($L.Generated)</strong><br>$($Report.Generated)</div>
 </div>

@@ -1,4 +1,4 @@
-# Shared report privacy and persistent manual handover. No collection at load time.
+﻿# Shared report privacy and persistent manual handover. No collection at load time.
 function Assert-AtlasPlainFile {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Path)
@@ -70,26 +70,26 @@ function Protect-AtlasReportObject {
 function Write-AtlasShareableReport {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][AllowEmptyString()][string]$Content,
-        [Parameter(Mandatory)][string]$Tool, [string[]]$SensitiveValues = @())
+        [Parameter(Mandatory)][string]$Tool, [string[]]$SensitiveValues = @(), [switch]$Redact)
     Assert-AtlasPlainDirectory (Split-Path -Parent ([IO.Path]::GetFullPath($Path)))
     if (Test-Path -LiteralPath $Path) { Assert-AtlasPlainFile $Path }
-    $trace = Get-AtlasReportTrace -Tool $Tool
+    $trace = Get-AtlasReportTrace -Tool $Tool -Redacted:$Redact
     if ([IO.Path]::GetExtension($Path) -eq '.json') {
         $report = $Content | ConvertFrom-Json -ErrorAction Stop
         $report | Add-Member -NotePropertyName Trace -NotePropertyValue $trace -Force
-        $report = Protect-AtlasReportObject $report -SensitiveValues $SensitiveValues
+        if ($Redact) { $report = Protect-AtlasReportObject $report -SensitiveValues $SensitiveValues }
         $contentToSave = $report | ConvertTo-Json -Depth 20
     } else {
         $traceText = $trace | ConvertTo-Json -Compress
         $suffix = if ([IO.Path]::GetExtension($Path) -eq '.html') { "`n<!-- " + [Net.WebUtility]::HtmlEncode($traceText) + " -->" } else { "`n`n$traceText" }
-        $contentToSave = Protect-AtlasReportText -Text ($Content + $suffix) -SensitiveValues $SensitiveValues
+        $contentToSave = if ($Redact) { Protect-AtlasReportText -Text ($Content + $suffix) -SensitiveValues $SensitiveValues } else { $Content + $suffix }
     }
     [IO.File]::WriteAllText($Path, $contentToSave, [Text.UTF8Encoding]::new($false))
 }
 
 function Get-AtlasReportTrace {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Tool)
+    param([Parameter(Mandatory)][string]$Tool, [switch]$Redacted)
     $version = Get-Variable AtlasVersion -Scope Script -ValueOnly -ErrorAction SilentlyContinue
     $commit = Get-Variable AtlasReleaseCommit -Scope Script -ValueOnly -ErrorAction SilentlyContinue
     return [pscustomobject][ordered]@{
@@ -97,7 +97,7 @@ function Get-AtlasReportTrace {
         Version = if ($version) { [string]$version } else { 'development' }
         Commit = if ($commit) { [string]$commit } else { 'unpublished' }
         GeneratedUtc = [datetime]::UtcNow.ToString('o')
-        Privacy = 'Redacted by default; review free text before sharing.'
+        Privacy = if ($Redacted) { 'Redacted; review free text before sharing.' } else { 'Unredacted local report; review before sharing externally.' }
         Coverage = 'Observations and manual confirmations; not a health, activation or recovery-escrow certificate.'
     }
 }

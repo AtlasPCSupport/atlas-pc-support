@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # Invoke-GPUCheck
 # GPU diagnostics with optional stress test and report export.
 # Atlas PC Support
@@ -512,7 +512,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6p
     $eventRead = Invoke-AtlasInventoryRead -Source 'GPU-related System events (up to 500 newest System events)' -Query { Get-GpuEvents -Since ($sessionStart.AddSeconds(-30)) -Until ($sessionEnd.AddMinutes(1)) }
     $events = @($eventRead.Items)
     if ($eventRead.State -ne 'Observed') { $notes.Add('Event history not evaluated; no clean-session verdict.') | Out-Null }
-    $events | ForEach-Object { Protect-AtlasReportObject $_ } | Export-Csv -LiteralPath $eventsCsv -NoTypeInformation -Encoding UTF8
+    $events | Export-Csv -LiteralPath $eventsCsv -NoTypeInformation -Encoding UTF8
 
     Write-Host ("[GPU Check] " + $L.AnalyzeStep) -ForegroundColor Gray
 
