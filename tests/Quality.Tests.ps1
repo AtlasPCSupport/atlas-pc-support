@@ -781,14 +781,15 @@ Describe 'Audit phase 1: private AI report export with explicit baseline ID' {
         $script:L=@{ReportTitle='Fixture';NoData='No data'};$script:lang='en'
         $script:AiReport=[ordered]@{ClientName='Al';ConsultantName='Bo';Score=50;Verdict='Fixture';RecommendedMode='Fixture';Generated='2026-10-27';RAM=@{TotalGB=16};CPU=@{Name='Fixture CPU';Cores=4;LogicalProcessors=8};Scores=@{RAM=17;CPU=14;GPU=0;Storage=15;Stack=0};GPU=@();Disks=@();Stack=@();Connectivity=@();Findings=@();Recommendations=@();ModelRecommendations=@()}
     }
-    It 'masks short identity fields in JSON/HTML and uses an opaque directory' {
+    It 'preserves client/consultant identity in JSON/HTML while using an opaque directory' {
         $paths=Export-AIRReport -Report $script:AiReport
         $paths.ReportId|Should -Match '^[a-f0-9]{32}$'
         Split-Path (Split-Path $paths.Json -Parent) -Leaf|Should -Be $paths.ReportId
         $json=Get-Content -LiteralPath $paths.Json -Raw|ConvertFrom-Json
-        $json.ClientName|Should -Be '[REDACTED]';$json.ConsultantName|Should -Be '[REDACTED]'
+        $json.ClientName|Should -Be 'Al';$json.ConsultantName|Should -Be 'Bo'
         $html=[IO.File]::ReadAllText($paths.Html)
-        $html|Should -Match '\[REDACTED\]';$html|Should -Not -Match '>Al<|>Bo<'
+        $html|Should -Not -Match '\[REDACTED\]';$html|Should -Match '>Al<'
+        $html|Should -Match '>Bo<'
     }
     It 'compares only a deliberately reused valid ID and ignores client-name directories' {
         $script:AiReport.ClientName='..'

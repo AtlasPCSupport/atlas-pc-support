@@ -496,7 +496,7 @@ function Invoke-PrinterDoctor {
             ($script:PrinterDoctorReport.Printers | ForEach-Object { "<tr><td>$(ConvertTo-HtmlCell $_.Name)</td><td>$($_.Default)</td><td>$($_.WorkOffline)</td><td>$(ConvertTo-HtmlCell $_.DriverName)</td><td>$(ConvertTo-HtmlCell $_.PortName)</td></tr>" }) -join "`n"
         } else { "<tr><td colspan='5'>$(if ($script:PrinterDoctorReport.Coverage.Printers -eq 'Observed') { $L.NoPrinters } else { 'Not evaluated' })</td></tr>" }
         $jobRows = if ($script:PrinterDoctorReport.Jobs.Count) {
-            ($script:PrinterDoctorReport.Jobs | ForEach-Object { "<tr><td>$(ConvertTo-HtmlCell $_.Name)</td><td>[REDACTED]</td><td>[REDACTED]</td><td>$(ConvertTo-HtmlCell $_.Status)</td></tr>" }) -join "`n"
+            ($script:PrinterDoctorReport.Jobs | ForEach-Object { "<tr><td>$(ConvertTo-HtmlCell $_.Name)</td><td>$(ConvertTo-HtmlCell $_.Owner)</td><td>$(ConvertTo-HtmlCell $_.Document)</td><td>$(ConvertTo-HtmlCell $_.Status)</td></tr>" }) -join "`n"
         } else { "<tr><td colspan='4'>$(if ($script:PrinterDoctorReport.Coverage.Jobs -eq 'Observed') { $L.NoJobs } else { 'Not evaluated' })</td></tr>" }
         $eventRows = if ($script:PrinterDoctorReport.Events.Count) {
             ($script:PrinterDoctorReport.Events | Select-Object -First 20 | ForEach-Object { "<tr><td>$($_.TimeCreated)</td><td>$(ConvertTo-HtmlCell $_.ProviderName)</td><td>$($_.Id)</td><td>$(ConvertTo-HtmlCell $_.LevelDisplayName)</td><td>$(ConvertTo-HtmlCell $_.Message)</td></tr>" }) -join "`n"

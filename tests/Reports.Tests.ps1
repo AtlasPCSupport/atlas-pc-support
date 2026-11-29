@@ -38,25 +38,42 @@ Describe 'Shareable report privacy and trace' {
         $result.SerialNumber|Should -Be '[REDACTED]';$result.Items[0].Document|Should -Be '[REDACTED]'
         $result.Items[0].State|Should -Be 'NotEvaluated';$result.Missing|Should -BeNullOrEmpty
     }
-    It 'writes valid redacted JSON with tool/version/commit/coverage metadata' {
+    It 'writes unredacted JSON and HTML by default with tool/version/commit/coverage metadata' {
+        $jsonPath=Join-Path $TestDrive 'report-default.json'
+        $htmlPath=Join-Path $TestDrive 'report-default.html'
+        $script:AtlasVersion='fixture';$script:AtlasReleaseCommit='a'*40
+        Write-AtlasShareableReport -Path $jsonPath -Content '{"Owner":"Carlos Perez","SerialNumber":"SN-12345","IPAddress":"192.168.1.50","Score":0}' -Tool Fixture
+        $json=[IO.File]::ReadAllText($jsonPath)|ConvertFrom-Json
+        $json.Owner|Should -Be 'Carlos Perez';$json.SerialNumber|Should -Be 'SN-12345';$json.IPAddress|Should -Be '192.168.1.50'
+        $json.Trace.Commit|Should -Be ('a'*40);$json.Trace.Tool|Should -Be Fixture
+        $json.Trace.Privacy|Should -Match 'Unredacted'
+        $json.Trace.Coverage|Should -Match 'not a health'
+        Write-AtlasShareableReport -Path $htmlPath -Content '<html><body style="max-width:960px">192.168.1.50 AA:BB:CC:DD:EE:FF SN-12345</body></html>' -Tool Fixture -SensitiveValues @('SN-12345','Max')
+        $html=[IO.File]::ReadAllText($htmlPath)
+        $html|Should -Not -Match '\[REDACTED\]'
+        $html|Should -Match 'max-width:960px';$html|Should -Match '192\.168\.1\.50';$html|Should -Match 'AA:BB:CC:DD:EE:FF';$html|Should -Match 'SN-12345'
+        $html|Should -Match 'GeneratedUtc'
+    }
+    It 'writes valid redacted JSON when -Redact is explicitly requested' {
         $path=Join-Path $TestDrive 'report.json'
         $script:AtlasVersion='fixture';$script:AtlasReleaseCommit='a'*40
-        Write-AtlasShareableReport -Path $path -Content '{"Owner":"private-person","Score":0,"Evidence":"NotEvaluated"}' -Tool Fixture
+        Write-AtlasShareableReport -Path $path -Content '{"Owner":"private-person","Score":0,"Evidence":"NotEvaluated"}' -Tool Fixture -Redact
         $result=[IO.File]::ReadAllText($path)|ConvertFrom-Json
         $result.Owner|Should -Be '[REDACTED]';$result.Score|Should -Be 0
         $result.Trace.Commit|Should -Be ('a'*40);$result.Trace.Tool|Should -Be Fixture
+        $result.Trace.Privacy|Should -Match '^Redacted;'
         $result.Trace.Coverage|Should -Match 'not a health'
     }
-    It 'writes HTML without exposing encoded explicit identifiers' {
+    It 'writes HTML without exposing encoded explicit identifiers when -Redact is requested' {
         $path=Join-Path $TestDrive 'report.html'
-        Write-AtlasShareableReport -Path $path -Content '<html><body>A&amp;BCD</body></html>' -Tool Fixture -SensitiveValues 'A&BCD'
+        Write-AtlasShareableReport -Path $path -Content '<html><body>A&amp;BCD</body></html>' -Tool Fixture -SensitiveValues 'A&BCD' -Redact
         $result=[IO.File]::ReadAllText($path)
         $result|Should -Not -Match 'BCD';$result|Should -Match '<body>\[REDACTED\]</body>'
         $result|Should -Match 'GeneratedUtc'
     }
-    It 'redacts JSON string values without corrupting booleans, nulls or property names' {
+    It 'redacts JSON string values without corrupting booleans, nulls or property names when -Redact is requested' {
         $path=Join-Path $TestDrive 'typed report.json'
-        Write-AtlasShareableReport -Path $path -Content '{"Flag":false,"Null":null,"Items":["false ABC",{"ABC":"ABC"}]}' -Tool Fixture -SensitiveValues @('false','null','ABC')
+        Write-AtlasShareableReport -Path $path -Content '{"Flag":false,"Null":null,"Items":["false ABC",{"ABC":"ABC"}]}' -Tool Fixture -SensitiveValues @('false','null','ABC') -Redact
         $result=[IO.File]::ReadAllText($path)|ConvertFrom-Json -ErrorAction Stop
         $result.Flag|Should -BeFalse;$result.Null|Should -BeNullOrEmpty
         $result.Items[0]|Should -Be '[REDACTED] [REDACTED]'

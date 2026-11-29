@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # Invoke-FastCopy
 # Migrado de: FastCopy.ps1
 # Atlas PC Support — v1.0
@@ -403,7 +403,7 @@ function Export-CopyReport {
     $r += "DATE:        $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')"
     $r += "COMPUTER:    $env:COMPUTERNAME"
     $r += "USER:        $env:USERNAME"
-    $r += 'PROJECT:     [REDACTED]'
+    $r += "PROJECT:     $(if ($Cliente) { $Cliente } else { 'N/A' })"
     $r += ""
     $r += "--- CONFIGURATION ---"
     $r += "ENGINE:      FastCopy"

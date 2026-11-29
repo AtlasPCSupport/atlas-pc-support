@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # Invoke-DiagnosticoMaster  ->  Full System Report
 # i18n: Option A (en default + es secondary). Function name kept
 # as Invoke-DiagnosticoMaster for tools.json compatibility.
@@ -1581,7 +1581,7 @@ do {
         </div>
     </div></body></html>
 "@
-        Write-AtlasShareableReport -Path $htmlFile -Content $html -Tool 'System diagnostic observations' -SensitiveValues @($bios.SerialNumber, $bb.SerialNumber, $aliasPC)
+        Write-AtlasShareableReport -Path $htmlFile -Content $html -Tool 'System diagnostic observations'
         Write-Host "`n"; Escribir-Centrado ($L.ReadyAt -f $htmlFile) "Green"
         Invoke-Item $dir
 
