@@ -24,29 +24,15 @@ $script:AtlasDevelopmentMode = $true
 $script:AtlasVersion = 'dev'
 $dependencyJson = [IO.File]::ReadAllText((Join-Path $script:AtlasRoot 'config/dependencies.json'), [Text.Encoding]::UTF8)
 $script:AtlasDependencyCatalog = $dependencyJson | ConvertFrom-Json -ErrorAction Stop
-. (Join-Path $script:AtlasSrc 'lib\Branding.ps1')
-. (Join-Path $script:AtlasSrc 'lib\Strings.ps1')
-. (Join-Path $script:AtlasSrc 'lib\Admin.ps1')
-. (Join-Path $script:AtlasSrc 'lib\Logging.ps1')
-. (Join-Path $script:AtlasSrc 'lib\ToolKit.ps1')
-. (Join-Path $script:AtlasSrc 'lib\Dependencies.ps1')
-. (Join-Path $script:AtlasSrc 'lib\PS7.ps1')
-. (Join-Path $script:AtlasSrc 'lib\Release.ps1')
-. (Join-Path $script:AtlasSrc 'lib\Capabilities.ps1')
-. (Join-Path $script:AtlasSrc 'lib\Operations.ps1')
-. (Join-Path $script:AtlasSrc 'lib\Reports.ps1')
-. (Join-Path $script:AtlasSrc 'lib\ToolRunner.ps1')
-
-# Fuente del ToolKit para que ToolRunner la inyecte en tools aisladas (modo dev).
+# Read and load the same UTF-8 libraries in both the panel and isolated tools.
 $script:AtlasChildLibrarySource = [IO.File]::ReadAllText((Join-Path $script:AtlasSrc 'bootstrap/Runtime.ps1'), [Text.Encoding]::UTF8) + "`n"
 $script:AtlasChildLibrarySource += '$script:AtlasDependencyCatalog = ' + "'" + $dependencyJson.Replace("'", "''") + "' | ConvertFrom-Json`n"
 foreach ($name in @('Branding','Strings','Admin','Logging','ToolKit','Dependencies','PS7','Release','Capabilities','Operations','Reports')) {
-    $script:AtlasChildLibrarySource += [IO.File]::ReadAllText((Join-Path $script:AtlasSrc "lib/$name.ps1"), [Text.Encoding]::UTF8) + "`n"
+    $library = [IO.File]::ReadAllText((Join-Path $script:AtlasSrc "lib/$name.ps1"), [Text.Encoding]::UTF8)
+    . ([scriptblock]::Create($library))
+    $script:AtlasChildLibrarySource += $library + "`n"
 }
-
-# --- Cargar todas las tools ---
-$toolsDir = Join-Path $script:AtlasSrc 'tools'
-Get-ChildItem -Path $toolsDir -Filter 'Invoke-*.ps1' | ForEach-Object { . $_.FullName }
+. (Join-Path $script:AtlasSrc 'lib/ToolRunner.ps1')
 
 # --- Cargar branding + manifiesto ---
 $branding = Get-AtlasBranding
@@ -88,12 +74,12 @@ if (Test-Path -LiteralPath $toolHashesPath) {
 }
 
 $toolsManifestPath = Join-Path $script:AtlasRoot 'config\tools.json'
-$manifest = ConvertFrom-AtlasJson (Get-Content -Raw $toolsManifestPath)
+$manifest = ConvertFrom-AtlasJson (Get-Content -Raw -LiteralPath $toolsManifestPath -Encoding UTF8)
 $tools = @($manifest.tools)
 
 # --- Cargar XAML GUI ---
-. (Join-Path $script:AtlasSrc 'gui\MainWindow.ps1')
-$xamlTemplate = Get-Content -Raw (Join-Path $script:AtlasSrc 'gui\MainWindow.xaml')
+. ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $script:AtlasSrc 'gui/MainWindow.ps1'), [Text.Encoding]::UTF8)))
+$xamlTemplate = Get-Content -Raw -LiteralPath (Join-Path $script:AtlasSrc 'gui/MainWindow.xaml') -Encoding UTF8
 
 # --- Lanzar GUI ---
 Show-AtlasWindow -Branding $branding -Tools $tools -XamlTemplate $xamlTemplate

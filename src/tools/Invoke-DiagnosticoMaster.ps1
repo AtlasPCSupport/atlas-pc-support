@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Invoke-DiagnosticoMaster  ->  Full System Report
 # i18n: Option A (en default + es secondary). Function name kept
 # as Invoke-DiagnosticoMaster for tools.json compatibility.
@@ -8,19 +8,6 @@ function Invoke-DiagnosticoMaster {
     [CmdletBinding()]
     param()
 
-    function _Atlas-DetectLang {
-        if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-        try {
-            $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-            if (Test-Path -LiteralPath $cfg) {
-                $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-                if ($obj.language) { return [string]$obj.language }
-            }
-        } catch {}
-        $sys = (Get-Culture).TwoLetterISOLanguageName
-        if ($sys -eq 'es') { return 'es' }
-        return 'en'
-    }
 
     $T = @{
         en = @{
@@ -534,7 +521,7 @@ function Invoke-DiagnosticoMaster {
             CdmHint       = '[IMPORTANTE] Ejecuta la prueba en CrystalDiskMark (Botón "All") ANTES de tomar la foto.'
         }
     }
-    $lang = _Atlas-DetectLang
+    $lang = Get-AtlasToolLanguage
     if (-not $T.ContainsKey($lang)) { $lang = 'en' }
     $L = $T[$lang]
     $atlasToolkitReady = [bool](Get-Command Write-AtlasHeader -ErrorAction SilentlyContinue)
@@ -1096,7 +1083,8 @@ function Get-GpuTargetedEvents {
                 [void]$events.Add($ev)
             }
         } catch {
-            if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*' -and $_.FullyQualifiedErrorId -notlike 'NoMatchingProvidersFound*') {
+            if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*' -and $_.FullyQualifiedErrorId -notlike 'NoMatchingProvidersFound*' -and
+                $_.FullyQualifiedErrorId -notlike 'LogsAndProvidersDontOverlap*') {
                 throw 'GPU System events could not be evaluated.'
             }
         }

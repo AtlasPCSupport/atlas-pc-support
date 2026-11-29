@@ -348,6 +348,12 @@ function Enable-AtlasBitLockerSafely {
     if ($types -notcontains $primary -or $types -notcontains 'RecoveryPassword') {
         throw 'BitLocker did not report the required primary and recovery protectors. Keep the backup and inspect Windows BitLocker status.'
     }
+    $savedProtector = $after.KeyProtector | Where-Object {
+        $_.KeyProtectorType -eq 'RecoveryPassword' -and $_.KeyProtectorId -eq $recovery[0].KeyProtectorId
+    }
+    if (-not $savedProtector) {
+        throw "Windows no longer reports the backed-up recovery protector. Preserve '$backup' and verify the current recovery protector."
+    }
     return [pscustomobject]@{
         MountPoint=$MountPoint; RecoveryBackup=$backup; VolumeStatus=[string]$after.VolumeStatus
         ProtectionStatus=[string]$after.ProtectionStatus; RebootMayBeRequired=$isOS

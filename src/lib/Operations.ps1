@@ -332,6 +332,38 @@ function Invoke-AtlasNativeProcess {
     }
 }
 
+function Confirm-AtlasCopySpace {
+    param([string]$Destination, [Nullable[long]]$SourceBytes)
+    try {
+        $root = [IO.Path]::GetPathRoot($Destination)
+        if ($root -notmatch '^[A-Za-z]:\\$') { throw 'Drive letter unavailable.' }
+        $freeBytes = [IO.DriveInfo]::new($root).AvailableFreeSpace
+    } catch {
+        Write-Warning 'Free space unavailable for the chosen destination. / Espacio libre del destino no evaluado.'
+        return $true
+    }
+    if ($null -ne $SourceBytes -and $SourceBytes -gt $freeBytes) {
+        Write-Warning 'The full source size is greater than destination free space. Incremental may need less. / El origen completo supera el espacio libre.'
+        return ((Read-Host 'Type CONTINUE to proceed / Escribe CONTINUE para continuar') -ceq 'CONTINUE')
+    }
+    return $true
+}
+
+function Format-AtlasCopySize {
+    param([long]$Bytes)
+    if ($Bytes -ge 1GB) { return "{0:N2} GB" -f ($Bytes / 1GB) }
+    if ($Bytes -ge 1MB) { return "{0:N1} MB" -f ($Bytes / 1MB) }
+    if ($Bytes -ge 1KB) { return "{0:N0} KB" -f ($Bytes / 1KB) }
+    return "$Bytes B"
+}
+
+function Format-AtlasCopyDuration {
+    param([TimeSpan]$Duration)
+    if ($Duration.TotalHours -ge 1) { return '{0}h {1}m {2}s' -f [Math]::Floor($Duration.TotalHours), $Duration.Minutes, $Duration.Seconds }
+    if ($Duration.TotalMinutes -ge 1) { return '{0}m {1}s' -f $Duration.Minutes, $Duration.Seconds }
+    return '{0:N1}s' -f $Duration.TotalSeconds
+}
+
 function Get-AtlasCopyInventory {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Source,[ValidateRange(0,1000)][int]$SampleSize=0,

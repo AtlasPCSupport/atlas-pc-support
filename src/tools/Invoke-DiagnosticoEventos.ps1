@@ -14,19 +14,6 @@ function Invoke-DiagnosticoEventos {
 
     $ErrorActionPreference = 'Stop'
 
-    function _Atlas-DetectLang {
-        if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-        try {
-            $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-            if (Test-Path -LiteralPath $cfg) {
-                $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-                if ($obj.language) { return [string]$obj.language }
-            }
-        } catch {}
-        $sys = (Get-Culture).TwoLetterISOLanguageName
-        if ($sys -eq 'es') { return 'es' }
-        return 'en'
-    }
 
     $T = @{
         en = @{
@@ -144,7 +131,7 @@ function Invoke-DiagnosticoEventos {
             HtmlLang     = 'es'
         }
     }
-    $lang = _Atlas-DetectLang
+    $lang = Get-AtlasToolLanguage
     if (-not $T.ContainsKey($lang)) { $lang = 'en' }
     $L = $T[$lang]
     $atlasToolkitReady = [bool](Get-Command Write-AtlasHeader -ErrorAction SilentlyContinue)
@@ -256,8 +243,10 @@ function Invoke-DiagnosticoEventos {
     function _Build-HtmlReport {
         param([string]$OutPath, [int]$Hours = 168)
         $sections = [ordered]@{}
-        $sections[$L.HtmlSecCrit]  = (_Query-Events -LogName 'System'      -Levels @(1,2) -Hours $Hours -MaxEvents 200) +
-                                     (_Query-Events -LogName 'Application' -Levels @(1,2) -Hours $Hours -MaxEvents 200)
+        $sections[$L.HtmlSecCrit] = @(
+            _Query-Events -LogName 'System' -Levels @(1,2) -Hours $Hours -MaxEvents 200
+            _Query-Events -LogName 'Application' -Levels @(1,2) -Hours $Hours -MaxEvents 200
+        )
         $sections[$L.HtmlSecBoot]  = _Query-Events -LogName 'System' -Ids @(41,6008,6006,1074) -Hours $Hours -MaxEvents 200
         $sections[$L.HtmlSecHw]    = _Query-Events -LogName 'System' -Ids @(1,17,18,19,46,47,7,51,52,55,153) -Hours $Hours -MaxEvents 200
         $sections[$L.HtmlSecCrash] = _Query-Events -LogName 'Application' -Ids @(1000,1001,1026) -Hours $Hours -MaxEvents 200

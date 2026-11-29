@@ -13,19 +13,6 @@ function Invoke-KeyboardDoctor {
 
     $ErrorActionPreference = 'Stop'
 
-    function _Atlas-DetectLang {
-        if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-        try {
-            $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-            if (Test-Path -LiteralPath $cfg) {
-                $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-                if ($obj.language) { return [string]$obj.language }
-            }
-        } catch {}
-        $sys = (Get-Culture).TwoLetterISOLanguageName
-        if ($sys -eq 'es') { return 'es' }
-        return 'en'
-    }
 
     $T = @{
         en = @{
@@ -212,7 +199,7 @@ function Invoke-KeyboardDoctor {
         }
     }
 
-    $lang = _Atlas-DetectLang
+    $lang = Get-AtlasToolLanguage
     if (-not $T.ContainsKey($lang)) { $lang = 'en' }
     $L = $T[$lang]
     $atlasToolkitReady = [bool](Get-Command Write-AtlasHeader -ErrorAction SilentlyContinue)
@@ -413,7 +400,6 @@ function Invoke-KeyboardDoctor {
         if ($script:KeyboardDoctorReport.Manual.ExternalKeyboard -eq 'stopped') { Add-KDFinding 'risk' $L.FindingExternal $L.RecExternal }
         if ($script:KeyboardDoctorReport.Manual.Touchpad -eq 'stopped') { Add-KDFinding 'observation' $L.FindingTouchpad $L.RecTouchpad }
         $monitorCount = Get-KDMonitorCount -Observations @($script:KeyboardDoctorReport.Monitor)
-        if ($monitorCount -gt 0) { Add-KDFinding 'observation' ($L.FindingMonitor -f $monitorCount) $L.RecMonitor }
         foreach ($source in @($script:KeyboardDoctorReport.Coverage.Keys)) {
             if ($script:KeyboardDoctorReport.Coverage[$source] -ne 'Observed') { Add-KDFinding 'observation' "$source not evaluated; inventory incomplete." 'Check availability and permissions before repair.' }
         }
@@ -508,13 +494,14 @@ function Invoke-KeyboardDoctor {
     $window=[Windows.Window]::new();$window.Title='Atlas focused keyboard test';$window.Width=560;$window.Height=220
     $label=[Windows.Controls.TextBlock]::new();$label.Text='Press keys while this window has focus. Escape closes. Events: 0';$label.TextWrapping='Wrap';$label.Margin='24'
     $window.Content=$label
-    $count=[Collections.Generic.List[datetime]]::new()
+    $count=@{ Value = 0 }
     $window.Add_KeyDown({param($sender,$eventArgs)
         if($eventArgs.Key -eq [Windows.Input.Key]::Escape){$sender.Close();return}
-        $count.Add([datetime]::UtcNow);$label.Text="Key-down events observed in this window: $($count.Count). Escape closes."
+        $count.Value++
+        $label.Text="Key-down events observed in this window: $($count.Value). Escape closes."
     }.GetNewClosure())
     [void]$window.ShowDialog()
-    $script:KeyboardDoctorReport.Monitor=@([pscustomobject]@{Scope='FocusedWindow';Count=$count.Count;CapturedText=$false;AtUtc=[datetime]::UtcNow})
+    $script:KeyboardDoctorReport.Monitor=@([pscustomobject]@{Scope='FocusedWindow';Count=$count.Value;CapturedText=$false;AtUtc=[datetime]::UtcNow})
 }
 
     function Invoke-KDDisableAccessibilityKeys {

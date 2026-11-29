@@ -215,6 +215,16 @@ Describe 'A03 recovery before BitLocker activation' {
         Mock Enable-BitLocker { }
         { Enable-AtlasBitLockerSafely -MountPoint 'C:' -RecoveryDirectory 'X:\fixture' } | Should -Throw '*required primary*'
     }
+    It 'rejects a different recovery protector after saving the backup' {
+        Mock Enable-BitLocker {
+            $script:Volume.KeyProtector = @(
+                [pscustomobject]@{KeyProtectorType='Tpm';KeyProtectorId='tpm'}
+                [pscustomobject]@{KeyProtectorType='RecoveryPassword';KeyProtectorId='different'}
+            )
+        }
+        { Enable-AtlasBitLockerSafely -MountPoint 'C:' -RecoveryDirectory 'X:\fixture' } | Should -Throw '*backed-up recovery protector*'
+        Should -Invoke Save-AtlasRecoveryBackup -Times 1 -Exactly
+    }
 }
 
 Describe 'A03 recovery file verification' -Tag 'Windows' {

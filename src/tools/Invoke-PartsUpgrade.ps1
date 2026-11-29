@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Invoke-PartsUpgrade  ->  Parts Upgrade Advisor
 #
 # i18n: Option A (en default + full es secondary). Function name
@@ -12,19 +12,6 @@ function Invoke-PartsUpgrade {
     param()
 
     # --- Language detection ---
-    function _Atlas-DetectLang {
-        if ($env:ATLAS_LANG) { return [string]$env:ATLAS_LANG }
-        try {
-            $cfg = Join-Path $env:LOCALAPPDATA 'AtlasPC\config.json'
-            if (Test-Path -LiteralPath $cfg) {
-                $obj = Get-Content -Raw -LiteralPath $cfg -Encoding UTF8 | ConvertFrom-Json
-                if ($obj.language) { return [string]$obj.language }
-            }
-        } catch {}
-        $sys = (Get-Culture).TwoLetterISOLanguageName
-        if ($sys -eq 'es') { return 'es' }
-        return 'en'
-    }
 
     $T = @{
         en = @{
@@ -286,7 +273,7 @@ function Invoke-PartsUpgrade {
             CPUUMNotRep   = 'No reportado'
         }
     }
-    $lang = _Atlas-DetectLang
+    $lang = Get-AtlasToolLanguage
     if (-not $T.ContainsKey($lang)) { $lang = 'en' }
     $L = $T[$lang]
     $atlasToolkitReady = [bool](Get-Command Write-AtlasHeader -ErrorAction SilentlyContinue)
@@ -374,12 +361,12 @@ function Invoke-PartsUpgrade {
     if ($maxGB) { Log-Out ($L.BiosMaxRAM -f $maxGB) 'Green' }
 
     $ramTypes = @{}
+    $ramTypeMap = @{ 20='DDR'; 21='DDR2'; 24='DDR3'; 26='DDR4'; 34='DDR5' }
     Log-Out ''
     Log-Out $L.ModulesHdr 'Yellow'
     foreach ($ram in $modulos) {
         $capGB = if ($ram.Capacity -gt 0) { [math]::Round($ram.Capacity / 1GB, 2) } else { 'N/D' }
         $ramTypeCode = [int]$ram.SMBIOSMemoryType
-        $ramTypeMap = @{ 20='DDR'; 21='DDR2'; 24='DDR3'; 26='DDR4'; 34='DDR5' }
         $ramTypeName = if ($ramTypeMap.ContainsKey($ramTypeCode)) { $ramTypeMap[$ramTypeCode] } else { "Type $ramTypeCode" }
         $ramTypes[$ramTypeName] = $true
         $nat = $ram.Speed
@@ -675,8 +662,8 @@ function Invoke-PartsUpgrade {
             $ramRows = ''
             foreach ($ram in $modulos) {
                 $capGB = if ($ram.Capacity -gt 0) { [math]::Round($ram.Capacity / 1GB, 2) } else { 'N/D' }
-                $tmap = @{ 20='DDR'; 21='DDR2'; 24='DDR3'; 26='DDR4'; 34='DDR5' }; $tc = [int]$ram.SMBIOSMemoryType
-                $tn = if ($tmap.ContainsKey($tc)) { $tmap[$tc] } else { "T$tc" }
+                $tc = [int]$ram.SMBIOSMemoryType
+                $tn = if ($ramTypeMap.ContainsKey($tc)) { $ramTypeMap[$tc] } else { "Type $tc" }
                 $xmp = " <span>XMP: not evaluated</span>"
                 $ramRows += "<tr><td>$(_Enc ([string]$ram.DeviceLocator))</td><td>$capGB GB</td><td>$tn</td><td>$($ram.ConfiguredClockSpeed) / $($ram.Speed) MHz$xmp</td><td>$(_Enc ([string]$ram.Manufacturer))</td><td>$(_Enc ([string]$ram.PartNumber))</td></tr>"
             }

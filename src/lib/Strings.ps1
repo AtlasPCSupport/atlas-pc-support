@@ -565,6 +565,14 @@ function Get-AtlasLanguagePref {
     return $null
 }
 
+function Get-AtlasToolLanguage {
+    $language = $env:ATLAS_LANG
+    if (-not $language) { $language = Get-AtlasLanguagePref }
+    if (-not $language -or $language -eq 'auto') { $language = (Get-Culture).TwoLetterISOLanguageName }
+    if ($language -eq 'es') { return 'es' }
+    return 'en'
+}
+
 function Set-AtlasLanguagePref {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Language)

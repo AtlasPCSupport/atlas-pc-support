@@ -12,19 +12,7 @@ function Get-AtlasSecureRunDir {
     [CmdletBinding()]
     param()
 
-    if ($script:AtlasSecureRunDir -and (Test-Path -LiteralPath $script:AtlasSecureRunDir)) {
-        return $script:AtlasSecureRunDir
-    }
-
-    $dir = Initialize-AtlasSecureDirectory -Path '%LOCALAPPDATA%\AtlasPC\secure-run'
-    if (-not $dir) {
-        $dir = Expand-AtlasPath '%LOCALAPPDATA%\AtlasPC\secure-run'
-        if (-not (Test-Path -LiteralPath $dir)) {
-            New-Item -ItemType Directory -Path $dir -Force | Out-Null
-        }
-    }
-    $script:AtlasSecureRunDir = $dir
-    return $script:AtlasSecureRunDir
+    Initialize-AtlasSecureDirectory -Path '%LOCALAPPDATA%\AtlasPC\secure-run'
 }
 
 function Get-AtlasSHA256 {
@@ -237,10 +225,12 @@ function Invoke-AtlasTool {
         AtlasManifestSha256 = $script:AtlasManifestSha256
         AtlasDevelopmentMode = [bool]$script:AtlasDevelopmentMode
         AtlasOfflineRoot = $env:ATLAS_OFFLINE_ROOT
+        AtlasToolLanguage = $script:AtlasCurrentLang
     } | ConvertTo-Json -Compress
     [void]$sb.AppendLine("`$atlasContext = '" + $context.Replace("'", "''") + "' | ConvertFrom-Json")
     [void]$sb.AppendLine('foreach ($entry in $atlasContext.PSObject.Properties) { Set-Variable -Name $entry.Name -Value $entry.Value -Scope Script }')
     [void]$sb.AppendLine('$env:ATLAS_OFFLINE_ROOT = $script:AtlasOfflineRoot')
+    [void]$sb.AppendLine('if ($script:AtlasToolLanguage) { $env:ATLAS_LANG = $script:AtlasToolLanguage }')
     $toolContract = $Tool | ConvertTo-Json -Depth 12 -Compress
     [void]$sb.AppendLine("`$atlasToolContract = ConvertFrom-AtlasJson '" + $toolContract.Replace("'", "''") + "'")
     [void]$sb.AppendLine('$availability = Test-AtlasToolAvailability -Tool $atlasToolContract -Capabilities (Get-AtlasPlatformCapabilities -Refresh)')
@@ -271,7 +261,7 @@ function Invoke-AtlasTool {
     if (-not (Test-Path -LiteralPath $tempDir)) {
         New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
     }
-    $stamp       = "$($Tool.id)-$(Get-Random)"
+    $stamp       = [guid]::NewGuid().ToString('N')
     $tempScript  = Join-Path $tempDir "run-$stamp.ps1"
 
     $utf8WithBom = [System.Text.UTF8Encoding]::new($true)
@@ -291,7 +281,8 @@ function Invoke-AtlasTool {
             return
         }
     } catch {
-        Write-AtlasLog "No se pudo validar parser del wrapper temporal: $_" -Level WARN -Tool 'Runner'
+        Remove-Item -LiteralPath $tempScript -Force -ErrorAction SilentlyContinue
+        throw
     }
 
     $psArgs = @(
@@ -311,12 +302,45 @@ function Invoke-AtlasTool {
         $startArgs.Verb = 'RunAs'
     }
 
+    $wrapperLock = $null
     try {
-        Start-Process @startArgs | Out-Null
+        if ($startArgs.Verb -eq 'RunAs') {
+            Assert-AtlasPlainFile $tempScript
+            $wrapperLock = [IO.File]::Open($tempScript, 'Open', 'Read', 'Read')
+            $reader = [IO.StreamReader]::new($wrapperLock, $utf8WithBom, $true, 4096, $true)
+            try {
+                if ($reader.ReadToEnd() -cne $sb.ToString()) { throw 'The launch script changed before elevation.' }
+            } finally { $reader.Dispose() }
+            $child = Start-Process @startArgs -PassThru
+            if ($child -and -not $child.HasExited) {
+                $child.EnableRaisingEvents = $true
+                $eventId = "AtlasTool-$stamp"
+                $cleanup = @{ Lock = $wrapperLock; Path = $tempScript }
+                Register-ObjectEvent -InputObject $child -EventName Exited -SourceIdentifier $eventId -MessageData $cleanup -Action {
+                    $Event.MessageData.Lock.Dispose()
+                    Remove-Item -LiteralPath $Event.MessageData.Path -Force -ErrorAction SilentlyContinue
+                    $Sender.Dispose()
+                    Unregister-Event -SourceIdentifier $Event.SourceIdentifier -ErrorAction SilentlyContinue
+                } | Out-Null
+                if ($child.HasExited) {
+                    Unregister-Event -SourceIdentifier $eventId -ErrorAction SilentlyContinue
+                } else {
+                    $wrapperLock = $null
+                }
+            }
+        } else {
+            Start-Process @startArgs | Out-Null
+        }
     } catch {
         $errMsg = "No se pudo lanzar la tool '$($Tool.name)': $($_.Exception.Message)"
         Write-AtlasLog $errMsg -Level ERROR -Tool 'Runner'
         [System.Windows.MessageBox]::Show($errMsg, 'Atlas PC Support', 'OK', 'Error') | Out-Null
+        if ($wrapperLock) { $wrapperLock.Dispose() }
         Remove-Item -LiteralPath $tempScript -Force -ErrorAction SilentlyContinue
+    } finally {
+        if ($wrapperLock) {
+            $wrapperLock.Dispose()
+            Remove-Item -LiteralPath $tempScript -Force -ErrorAction SilentlyContinue
+        }
     }
 }

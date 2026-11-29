@@ -35,7 +35,7 @@ function Invoke-GPUCheck {
             PickOption             = 'Choose option'
             InvalidOption          = 'Invalid option.'
             AskMinutes             = 'Test minutes (1-180, default 12)'
-            AskStress              = 'Enable stress test? [Y/N] (default Y)'
+            AskStress              = 'Enable stress test? [Y/N] (Enter leaves stress off)'
             Starting               = 'Starting GPU Check...'
             DataRoot               = 'Data root'
             OutDir                 = 'Output folder'
@@ -69,7 +69,7 @@ function Invoke-GPUCheck {
             PickOption             = 'Elige opcion'
             InvalidOption          = 'Opcion no valida.'
             AskMinutes             = 'Minutos de prueba (1-180, default 12)'
-            AskStress              = 'Activar stress test? [S/N] (default S)'
+            AskStress              = 'Activar prueba de estres? [S/N] (Enter deja el estres desactivado)'
             Starting               = 'Iniciando GPU Check...'
             DataRoot               = 'Raiz de datos'
             OutDir                 = 'Carpeta de salida'
@@ -400,8 +400,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6p
                 $testMinutes = [Math]::Max(1, [Math]::Min(180, [int]$minsRaw))
             }
             $s = Read-Host $L.AskStress
-            $skipStress = ($s -match '^[Nn]$')
-            if ($lang -eq 'es' -and $s -match '^[Ss]$') { $skipStress = $false }
+            $skipStress = ([string]$s).Trim() -notin @('s','y')
         }
         '0' { return }
         default {
